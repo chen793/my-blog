@@ -1,0 +1,37 @@
+﻿media:
+  input: public/media
+  output: /media
+
+content:
+  - name: blog
+    label: 日记与笔记
+    type: collection
+    path: src/content/blog
+    filename: '{year}-{month}-{day}-{hour}{minute}{second}.md'
+    view:
+      fields: [title, category, pubDate]
+    fields:
+      - name: title
+        label: 标题
+        type: string
+        required: true
+      - name: category
+        label: 分类
+        type: select
+        default: '日常随记'
+        options:
+          values:
+            - '日常随记'
+            - '学习笔记'
+            - '书影摘录'
+            - '资料 / PDF'
+      - name: pubDate
+        label: 日期
+        type: date
+        required: true
+      - name: description
+        label: 一句话简介（可不填）
+        type: string
+      - name: body
+        label: 正文
+        type: rich-text
