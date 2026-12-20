@@ -4,7 +4,7 @@ import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import Header from '../../components/Header.astro';
 import Sidebar from '../../components/Sidebar.astro';
-import { CATEGORIES, SITE_TITLE } from '../../consts';
+import { CATEGORIES, SITE_TITLE, resolveCategory } from '../../consts';
 
 export async function getStaticPaths() {
   return CATEGORIES.map((c) => ({
@@ -15,10 +15,7 @@ export async function getStaticPaths() {
 
 const { categoryName, categorySlug } = Astro.props;
 const posts = (await getCollection('blog'))
-  .filter((p: any) => {
-    const cat = p.data.category || "日常随记";
-    return cat === categoryName || cat === categorySlug;
-  })
+  .filter((p: any) => resolveCategory(p.data.category).cat.slug === categorySlug)
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
 const fmtDate = (d: Date) =>
@@ -40,14 +37,18 @@ const fmtDate = (d: Date) =>
           <p style="color:#777;">这个分类暂时还没有记录。</p>
         ) : (
           <ul class="date-list">
-            {posts.map((post) => (
-              <li>
-                <a href={`/blog/${post.id}/`} class="date-link">
-                  <span class="ymd">{fmtDate(post.data.pubDate)}</span>
-                  <span class="title">{post.data.title}</span>
-                </a>
-              </li>
-            ))}
+            {posts.map((post: any) => {
+              const { sub } = resolveCategory(post.data.category);
+              return (
+                <li>
+                  <a href={`/blog/${post.id}/`} class="date-link">
+                    <span class="ymd">{fmtDate(post.data.pubDate)}</span>
+                    <span class="title">{post.data.title}</span>
+                  </a>
+                  {sub && <span class="sub-tag">{sub.name}</span>}
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>
@@ -57,24 +58,15 @@ const fmtDate = (d: Date) =>
 </html>
 
 <style>
-  .diary-grid {
-    display: grid;
-    grid-template-columns: 230px minmax(0, 1fr);
-    gap: 2.5rem;
-    align-items: start;
-  }
-  .list-heading {
-    margin: 0 0 1.2rem;
-    font-size: 1.25rem;
-    border-bottom: 2px solid #222;
-    padding-bottom: 0.45rem;
-  }
+  .diary-grid { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+  .list-heading { margin: 0 0 1.2rem; font-size: 1.25rem; border-bottom: 2px solid #222; padding-bottom: 0.45rem; }
   .date-list { list-style: none; padding: 0; margin: 0; }
-  .date-list li { padding: 0.5rem 0; border-bottom: 1px dashed #eaeaea; }
+  .date-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px dashed #eaeaea; }
   .date-link { display: flex; gap: 0.9rem; font-size: 1.02rem; }
   .ymd { color: #1982d1; white-space: nowrap; }
   .title { color: #222; }
   .date-link:hover .title { color: #1982d1; }
+  .sub-tag { font-size: 0.82rem; color: #888; white-space: nowrap; }
   @media (max-width: 768px) {
     .diary-grid { grid-template-columns: 1fr; gap: 1.5rem; }
     .diary-stream { order: -1; }

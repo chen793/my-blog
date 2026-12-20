@@ -1,0 +1,109 @@
+﻿---
+import { getCollection } from 'astro:content';
+import BaseHead from '../../../components/BaseHead.astro';
+import Footer from '../../../components/Footer.astro';
+import Header from '../../../components/Header.astro';
+import Sidebar from '../../../components/Sidebar.astro';
+import { CATEGORIES, SITE_TITLE, resolveCategory } from '../../../consts';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  const paths: Array<{
+    params: { category: string; sub: string };
+    props: { categorySlug: string; categoryName: string; subKey: string; subLabel: string; mode: "month" | "sub" };
+  }> = [];
+  const seen = new Set<string>();
+
+  for (const cat of CATEGORIES) {
+    if (cat.mode === "sub" && cat.children) {
+      for (const ch of cat.children) {
+        paths.push({
+          params: { category: cat.slug, sub: ch.slug },
+          props: { categorySlug: cat.slug, categoryName: cat.name, subKey: ch.slug, subLabel: ch.name, mode: "sub" },
+        });
+      }
+    }
+  }
+
+  for (const post of posts) {
+    const { cat } = resolveCategory((post.data as any).category);
+    if (cat.mode === "month") {
+      const d = post.data.pubDate;
+      const y = d.getFullYear();
+      const m = d.getMonth() + 1;
+      const ym = `${y}-${String(m).padStart(2, '0')}`;
+      const key = `${cat.slug}/${ym}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        paths.push({
+          params: { category: cat.slug, sub: ym },
+          props: { categorySlug: cat.slug, categoryName: cat.name, subKey: ym, subLabel: `${y}年${m}月`, mode: "month" },
+        });
+      }
+    }
+  }
+
+  return paths;
+}
+
+const { categorySlug, categoryName, subKey, subLabel, mode } = Astro.props;
+const posts = (await getCollection('blog'))
+  .filter((p: any) => {
+    const { cat, sub } = resolveCategory(p.data.category);
+    if (cat.slug !== categorySlug) return false;
+    if (mode === "sub") return sub?.slug === subKey;
+    const d = p.data.pubDate;
+    const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    return ym === subKey;
+  })
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const fmtDate = (d: Date) =>
+  `${d.getFullYear()}年${String(d.getMonth() + 1).padStart(2, '0')}月${String(d.getDate()).padStart(2, '0')}日`;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <BaseHead title={`${categoryName} · ${subLabel} - ${SITE_TITLE}`} description={`${categoryName} ${subLabel}`} />
+  </head>
+  <body>
+    <Header />
+    <main class="diary-grid">
+      <Sidebar activeCategory={categorySlug} activeSub={subKey} />
+      <section class="diary-stream">
+        <h2 class="list-heading">{categoryName} · {subLabel}</h2>
+        {posts.length === 0 ? (
+          <p style="color:#777;">这个栏目暂时还没有记录。</p>
+        ) : (
+          <ul class="date-list">
+            {posts.map((post) => (
+              <li>
+                <a href={`/blog/${post.id}/`} class="date-link">
+                  <span class="ymd">{fmtDate(post.data.pubDate)}</span>
+                  <span class="title">{post.data.title}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  .diary-grid { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+  .list-heading { margin: 0 0 1.2rem; font-size: 1.25rem; border-bottom: 2px solid #222; padding-bottom: 0.45rem; }
+  .date-list { list-style: none; padding: 0; margin: 0; }
+  .date-list li { padding: 0.5rem 0; border-bottom: 1px dashed #eaeaea; }
+  .date-link { display: flex; gap: 0.9rem; font-size: 1.02rem; }
+  .ymd { color: #1982d1; white-space: nowrap; }
+  .title { color: #222; }
+  .date-link:hover .title { color: #1982d1; }
+  @media (max-width: 768px) {
+    .diary-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+    .diary-stream { order: -1; }
+  }
+</style>

@@ -1,22 +1,28 @@
 ﻿---
 import { getCollection } from 'astro:content';
-import { CATEGORIES } from '../consts';
+import { CATEGORIES, resolveCategory } from '../consts';
 
 interface Props {
   activeCategory?: string;
-  activeMonth?: string;
+  activeSub?: string;
 }
 
-const { activeCategory, activeMonth } = Astro.props;
+const { activeCategory, activeSub } = Astro.props;
 const posts = (await getCollection('blog')).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
 
 const tree = CATEGORIES.map((c) => {
-  const catPosts = posts.filter((p: any) => {
-    const raw = p.data.category || "日常随记";
-    return raw === c.name || raw === c.slug;
-  });
+  const catPosts = posts.filter((p: any) => resolveCategory(p.data.category).cat.slug === c.slug);
+
+  if (c.mode === "sub" && c.children) {
+    const items = c.children.map((sub) => ({
+      key: sub.slug,
+      label: sub.name,
+      count: catPosts.filter((p: any) => resolveCategory(p.data.category).sub?.slug === sub.slug).length,
+    }));
+    return { ...c, count: catPosts.length, items };
+  }
 
   const monthMap = new Map<string, { label: string; count: number }>();
   for (const p of catPosts) {
@@ -28,43 +34,39 @@ const tree = CATEGORIES.map((c) => {
     const prev = monthMap.get(key);
     monthMap.set(key, { label, count: (prev?.count || 0) + 1 });
   }
-
-  return {
-    ...c,
-    count: catPosts.length,
-    months: Array.from(monthMap.entries()).map(([key, val]) => ({ key, ...val })),
-  };
+  const items = Array.from(monthMap.entries()).map(([key, val]) => ({ key, ...val }));
+  return { ...c, count: catPosts.length, items };
 });
 ---
 
 <aside class="diary-sidebar">
   <div class="widget">
     <h3>关于本子</h3>
-    <p>像纸质日记本一样，随时记下日常想法、学习笔记、看过的书与电影，以及常用的资料。</p>
+    <p>像纸质日记本一样，随时记下日常想法、图片随拍、学习笔记与兴趣爱好。</p>
   </div>
 
   <div class="widget">
     <h3>分类目录</h3>
     <div class="cat-tree">
       {tree.map((cat) => (
-        <details class="cat-group" open={activeCategory === cat.slug || (!activeCategory && cat.count > 0)}>
+        <details class="cat-group" open={activeCategory === cat.slug || (!activeCategory && (cat.count > 0 || cat.mode === "sub"))}>
           <summary>
-            <a href={`/category/${cat.slug}/`} class={activeCategory === cat.slug && !activeMonth ? 'active-link' : ''}>
+            <a href={`/category/${cat.slug}/`} class={activeCategory === cat.slug && !activeSub ? 'active-link' : ''}>
               {cat.name}
             </a>
             <span class="cnt">({cat.count})</span>
           </summary>
-          {cat.months.length > 0 && (
-            <ul class="month-list">
-              {cat.months.map((m) => (
+          {cat.items.length > 0 && (
+            <ul class="sub-list">
+              {cat.items.map((item) => (
                 <li>
                   <a
-                    href={`/category/${cat.slug}/${m.key}/`}
-                    class={activeCategory === cat.slug && activeMonth === m.key ? 'active-link' : ''}
+                    href={`/category/${cat.slug}/${item.key}/`}
+                    class={activeCategory === cat.slug && activeSub === item.key ? 'active-link' : ''}
                   >
-                    {m.label}
+                    {item.label}
                   </a>
-                  <span class="cnt">({m.count})</span>
+                  <span class="cnt">({item.count})</span>
                 </li>
               ))}
             </ul>
@@ -108,21 +110,11 @@ const tree = CATEGORIES.map((c) => {
     user-select: none;
   }
   .cat-group summary::-webkit-details-marker { display: none; }
-  .cat-group summary::before {
-    content: "▸ ";
-    color: #888;
-    font-size: 0.8em;
-  }
-  .cat-group[open] > summary::before {
-    content: "▾ ";
-  }
-  .month-list, .recent-list {
-    list-style: none;
-    padding: 0;
-    margin: 0.25rem 0 0.4rem 1.1rem;
-  }
+  .cat-group summary::before { content: "▸ "; color: #888; font-size: 0.8em; }
+  .cat-group[open] > summary::before { content: "▾ "; }
+  .sub-list, .recent-list { list-style: none; padding: 0; margin: 0.25rem 0 0.4rem 1.1rem; }
   .recent-list { margin-left: 0; }
-  .month-list li, .recent-list li { margin-bottom: 0.3rem; }
+  .sub-list li, .recent-list li { margin-bottom: 0.3rem; }
   .cnt { color: #888; font-size: 0.85em; margin-left: 0.2rem; }
   .active-link { color: #9e0028 !important; font-weight: 700; }
 

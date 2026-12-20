@@ -1,9 +1,57 @@
 ﻿export const SITE_TITLE = "我的手记";
-export const SITE_DESCRIPTION = "日常随记、学习笔记、书影摘录与资料归档";
+export const SITE_DESCRIPTION = "日常随记、图片记录、学习笔记与兴趣爱好";
 
-export const CATEGORIES = [
-  { slug: "diary", name: "日常随记" },
-  { slug: "notes", name: "学习笔记" },
-  { slug: "reading", name: "书影摘录" },
-  { slug: "resources", name: "资料 / PDF" },
-] as const;
+export interface SubCategory {
+  slug: string;
+  name: string;
+  value: string;
+}
+
+export interface CategoryItem {
+  slug: string;
+  name: string;
+  mode: "month" | "sub";
+  children?: readonly SubCategory[];
+}
+
+export const CATEGORIES: readonly CategoryItem[] = [
+  { slug: "diary", name: "日常随记", mode: "month" },
+  { slug: "photos", name: "图片记录", mode: "month" },
+  {
+    slug: "notes",
+    name: "学习笔记",
+    mode: "sub",
+    children: [
+      { slug: "smps", name: "开关电源", value: "学习笔记 / 开关电源" },
+    ],
+  },
+  {
+    slug: "hobbies",
+    name: "兴趣爱好",
+    mode: "sub",
+    children: [
+      { slug: "astronomy", name: "星空", value: "兴趣爱好 / 星空" },
+      { slug: "cars", name: "汽车", value: "兴趣爱好 / 汽车" },
+      { slug: "games", name: "游戏", value: "兴趣爱好 / 游戏" },
+    ],
+  },
+  { slug: "reading", name: "书影摘录", mode: "month" },
+  { slug: "resources", name: "资料 / PDF", mode: "month" },
+];
+
+export function resolveCategory(raw?: string) {
+  const val = (raw || "日常随记").trim();
+  for (const cat of CATEGORIES) {
+    if (cat.children) {
+      for (const sub of cat.children) {
+        if (val === sub.value || val === sub.name || val === sub.slug) {
+          return { cat, sub };
+        }
+      }
+    }
+    if (val === cat.name || val === cat.slug) {
+      return { cat, sub: cat.children ? cat.children[0] : undefined };
+    }
+  }
+  return { cat: CATEGORIES[0], sub: undefined };
+}
