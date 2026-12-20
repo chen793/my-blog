@@ -90,7 +90,7 @@ const categoryCounts = CATEGORIES.map((c) => ({
 <style>
   .diary-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 230px;
+    grid-template-columns: 230px minmax(0, 1fr);
     gap: 2.5rem;
     align-items: start;
   }
@@ -117,7 +117,7 @@ const categoryCounts = CATEGORIES.map((c) => ({
     margin-top: 1rem;
     font-size: 0.95rem;
   }
-  .diary-sidebar {
+  .diary-sidebar { order: -1; border-right: 1px solid #eee; padding-right: 1.5rem;
     font-size: 0.88rem;
     line-height: 1.65;
     color: #555;
@@ -141,7 +141,8 @@ const categoryCounts = CATEGORIES.map((c) => ({
   .widget li {
     margin-bottom: 0.45rem;
   }
-  @media (max-width: 768px) {
+  @media (max-width: 768px) { .diary-sidebar { order: 0; border-right: none; padding-right: 0; }
     .diary-grid { grid-template-columns: 1fr; gap: 2rem; }
   }
 </style>
+
