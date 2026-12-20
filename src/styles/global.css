@@ -85,3 +85,5 @@ hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
   body { padding: 0; }
   body > main { padding: 1.5rem 1.2rem 2rem; }
 }
+
+.prose p { text-indent: 2em; margin-bottom: 1.25rem; } .prose p:has(img), .prose p:has(video) { text-indent: 0; }
