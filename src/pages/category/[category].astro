@@ -1,0 +1,74 @@
+﻿---
+import { getCollection, render } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+import Header from '../../components/Header.astro';
+import { CATEGORIES, SITE_TITLE } from '../../consts';
+
+export async function getStaticPaths() {
+  return CATEGORIES.map((c) => ({
+    params: { category: c.slug },
+    props: { categoryName: c.name, categorySlug: c.slug },
+  }));
+}
+
+const { categoryName, categorySlug } = Astro.props;
+const allPosts = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const matched = allPosts.filter((p: any) => {
+  const cat = p.data.category || "日常随记";
+  return cat === categoryName || cat === categorySlug;
+});
+
+const rendered = await Promise.all(
+  matched.map(async (post) => {
+    const { Content } = await render(post);
+    return { post, Content };
+  })
+);
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <BaseHead title={`${categoryName} - ${SITE_TITLE}`} description={`分类：${categoryName}`} />
+  </head>
+  <body>
+    <Header />
+    <main>
+      <h1 class="cat-heading">分类：{categoryName}</h1>
+      {rendered.length === 0 ? (
+        <p style="color:#777;">这个分类暂时还没有记录，写一篇新的日记放进来吧。</p>
+      ) : (
+        rendered.map(({ post, Content }) => (
+          <article class="cat-entry">
+            <h2><a href={`/blog/${post.id}/`}>{post.data.title}</a></h2>
+            <div class="meta"><FormattedDate date={post.data.pubDate} /></div>
+            <Content />
+          </article>
+        ))
+      )}
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  .cat-heading {
+    font-size: 1.35rem;
+    border-bottom: 2px solid #222;
+    padding-bottom: 0.5rem;
+    margin-bottom: 2rem;
+  }
+  .cat-entry {
+    padding-bottom: 2rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid #ddd;
+  }
+  .cat-entry h2 { margin: 0 0 0.3rem; font-size: 1.5rem; }
+  .cat-entry h2 a { color: #111; }
+  .meta { font-size: 0.85rem; color: #777; margin-bottom: 1rem; }
+</style>

@@ -1,4 +1,4 @@
-import { defineCollection } from 'astro:content';
+﻿import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
@@ -12,9 +12,11 @@ const blog = defineCollection({
 			description: z.string(),
 			// Transform string to Date object
 			pubDate: z.coerce.date(),
+		category: z.string().optional(),
 			updatedDate: z.coerce.date().optional(),
 			heroImage: z.optional(image()),
 		}),
 });
 
 export const collections = { blog };
+

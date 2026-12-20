@@ -1,15 +1,31 @@
 ﻿---
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { CATEGORIES, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 const posts = (await getCollection('blog')).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
-const recentPosts = posts.slice(0, 6);
+
+const getCatName = (post: any) => post.data.category || "日常随记";
+
+const renderedPosts = await Promise.all(
+  posts.slice(0, 6).map(async (post) => {
+    const { Content } = await render(post);
+    return { post, Content };
+  })
+);
+
+const categoryCounts = CATEGORIES.map((c) => ({
+  ...c,
+  count: posts.filter((p) => {
+    const name = getCatName(p);
+    return name === c.name || name === c.slug;
+  }).length,
+}));
 ---
 
 <!doctype html>
@@ -19,55 +35,50 @@ const recentPosts = posts.slice(0, 6);
   </head>
   <body>
     <Header />
-    <main class="academic-layout">
-      <section class="main-column">
-        <header class="site-intro">
-          <h1>{SITE_TITLE}</h1>
-          <p class="subtitle">{SITE_DESCRIPTION}</p>
-        </header>
+    <main class="diary-grid">
+      <section class="diary-stream">
+        {renderedPosts.map(({ post, Content }) => (
+          <article class="diary-entry">
+            <h2 class="entry-title">
+              <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+            </h2>
+            <div class="entry-meta">
+              发布于 <FormattedDate date={post.data.pubDate} /> · 分类：{getCatName(post)}
+            </div>
+            <div class="entry-body">
+              <Content />
+            </div>
+          </article>
+        ))}
 
-        <div class="post-list">
-          {posts.map((post) => (
-            <article class="post-entry">
-              <div class="post-meta">
-                <FormattedDate date={post.data.pubDate} />
-              </div>
-              <h2 class="post-title">
-                <a href={`/blog/${post.id}/`}>{post.data.title}</a>
-              </h2>
-              {post.data.description && (
-                <p class="post-excerpt">{post.data.description}</p>
-              )}
-              <a class="read-more" href={`/blog/${post.id}/`}>阅读全文 →</a>
-            </article>
-          ))}
+        <div class="older-link">
+          <a href="/blog/">← 查看更早的全部记录</a>
         </div>
       </section>
 
-      <aside class="sidebar">
-        <div class="sidebar-block">
-          <h3>关于本站</h3>
-          <p>这是一个以文字、思考和长期笔记为主的个人博客。保持简洁，专注内容本身。</p>
-          <a href="/about">了解更多 →</a>
+      <aside class="diary-sidebar">
+        <div class="widget">
+          <h3>关于本子</h3>
+          <p>像纸质日记本一样，随时记下日常想法、学习笔记、看过的书与电影，以及常用的资料。</p>
         </div>
 
-        <div class="sidebar-block">
-          <h3>近期文章</h3>
+        <div class="widget">
+          <h3>分类目录</h3>
           <ul>
-            {recentPosts.map((post) => (
+            {categoryCounts.map((c) => (
               <li>
-                <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+                <a href={`/category/${c.slug}/`}>{c.name}</a> ({c.count})
               </li>
             ))}
           </ul>
         </div>
 
-        <div class="sidebar-block">
-          <h3>导航</h3>
+        <div class="widget">
+          <h3>近期记录</h3>
           <ul>
-            <li><a href="/blog">全部文章</a></li>
-            <li><a href="/about">关于我</a></li>
-            <li><a href="/rss.xml">RSS 订阅</a></li>
+            {posts.slice(0, 8).map((p) => (
+              <li><a href={`/blog/${p.id}/`}>{p.data.title}</a></li>
+            ))}
           </ul>
         </div>
       </aside>
@@ -77,96 +88,60 @@ const recentPosts = posts.slice(0, 6);
 </html>
 
 <style>
-  .academic-layout {
+  .diary-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 250px;
-    gap: 3rem;
+    grid-template-columns: minmax(0, 1fr) 230px;
+    gap: 2.5rem;
     align-items: start;
   }
-
-  .site-intro {
-    border-bottom: 2px solid #1f2328;
-    padding-bottom: 1.2rem;
-    margin-bottom: 2rem;
+  .diary-entry {
+    padding-bottom: 2.2rem;
+    margin-bottom: 2.2rem;
+    border-bottom: 1px solid #ddd;
   }
-
-  .subtitle {
-    color: var(--muted);
-    margin: 0.4rem 0 0;
-    font-size: 1rem;
+  .entry-title {
+    margin: 0 0 0.35rem;
+    font-size: 1.55rem;
   }
-
-  .post-entry {
-    padding-bottom: 1.8rem;
-    margin-bottom: 1.8rem;
-    border-bottom: 1px solid var(--border);
+  .entry-title a { color: #111; }
+  .entry-title a:hover { color: #1982d1; }
+  .entry-meta {
+    font-size: 0.85rem;
+    color: #777;
+    margin-bottom: 1.1rem;
   }
-
-  .post-entry:last-child {
-    border-bottom: none;
+  .entry-body {
+    overflow-wrap: break-word;
   }
-
-  .post-meta {
-    font-size: 0.88rem;
-    color: var(--muted);
-    margin-bottom: 0.3rem;
-  }
-
-  .post-title {
-    margin: 0 0 0.5rem;
-    font-size: 1.45rem;
-  }
-
-  .post-excerpt {
-    color: #374151;
-    margin-bottom: 0.6rem;
-    font-size: 0.98rem;
-  }
-
-  .read-more {
-    font-size: 0.9rem;
-  }
-
-  .sidebar {
-    font-size: 0.93rem;
-    line-height: 1.6;
-    border-left: 1px solid var(--border);
-    padding-left: 1.5rem;
-  }
-
-  .sidebar-block {
-    margin-bottom: 2rem;
-  }
-
-  .sidebar-block h3 {
+  .older-link {
+    margin-top: 1rem;
     font-size: 0.95rem;
-    text-transform: none;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 0.35rem;
-    margin-bottom: 0.8rem;
   }
-
-  .sidebar-block ul {
+  .diary-sidebar {
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: #555;
+  }
+  .widget {
+    margin-bottom: 1.8rem;
+  }
+  .widget h3 {
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    color: #666;
+    border-bottom: 1px solid #e5e5e5;
+    padding-bottom: 0.3rem;
+    margin: 0 0 0.7rem;
+  }
+  .widget ul {
     list-style: none;
     padding: 0;
     margin: 0;
   }
-
-  .sidebar-block li {
-    margin-bottom: 0.5rem;
+  .widget li {
+    margin-bottom: 0.45rem;
   }
-
   @media (max-width: 768px) {
-    .academic-layout {
-      grid-template-columns: 1fr;
-      gap: 2rem;
-    }
-
-    .sidebar {
-      border-left: none;
-      border-top: 1px solid var(--border);
-      padding-left: 0;
-      padding-top: 1.5rem;
-    }
+    .diary-grid { grid-template-columns: 1fr; gap: 2rem; }
   }
 </style>
