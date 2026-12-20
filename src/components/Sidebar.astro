@@ -1,0 +1,137 @@
+﻿---
+import { getCollection } from 'astro:content';
+import { CATEGORIES } from '../consts';
+
+interface Props {
+  activeCategory?: string;
+  activeMonth?: string;
+}
+
+const { activeCategory, activeMonth } = Astro.props;
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const tree = CATEGORIES.map((c) => {
+  const catPosts = posts.filter((p: any) => {
+    const raw = p.data.category || "日常随记";
+    return raw === c.name || raw === c.slug;
+  });
+
+  const monthMap = new Map<string, { label: string; count: number }>();
+  for (const p of catPosts) {
+    const d = p.data.pubDate;
+    const y = d.getFullYear();
+    const m = d.getMonth() + 1;
+    const key = `${y}-${String(m).padStart(2, '0')}`;
+    const label = `${y}年${m}月`;
+    const prev = monthMap.get(key);
+    monthMap.set(key, { label, count: (prev?.count || 0) + 1 });
+  }
+
+  return {
+    ...c,
+    count: catPosts.length,
+    months: Array.from(monthMap.entries()).map(([key, val]) => ({ key, ...val })),
+  };
+});
+---
+
+<aside class="diary-sidebar">
+  <div class="widget">
+    <h3>关于本子</h3>
+    <p>像纸质日记本一样，随时记下日常想法、学习笔记、看过的书与电影，以及常用的资料。</p>
+  </div>
+
+  <div class="widget">
+    <h3>分类目录</h3>
+    <div class="cat-tree">
+      {tree.map((cat) => (
+        <details class="cat-group" open={activeCategory === cat.slug || (!activeCategory && cat.count > 0)}>
+          <summary>
+            <a href={`/category/${cat.slug}/`} class={activeCategory === cat.slug && !activeMonth ? 'active-link' : ''}>
+              {cat.name}
+            </a>
+            <span class="cnt">({cat.count})</span>
+          </summary>
+          {cat.months.length > 0 && (
+            <ul class="month-list">
+              {cat.months.map((m) => (
+                <li>
+                  <a
+                    href={`/category/${cat.slug}/${m.key}/`}
+                    class={activeCategory === cat.slug && activeMonth === m.key ? 'active-link' : ''}
+                  >
+                    {m.label}
+                  </a>
+                  <span class="cnt">({m.count})</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </details>
+      ))}
+    </div>
+  </div>
+
+  <div class="widget">
+    <h3>近期记录</h3>
+    <ul class="recent-list">
+      {posts.slice(0, 8).map((p) => (
+        <li><a href={`/blog/${p.id}/`}>{p.data.title}</a></li>
+      ))}
+    </ul>
+  </div>
+</aside>
+
+<style>
+  .diary-sidebar {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: #555;
+    border-right: 1px solid #eee;
+    padding-right: 1.5rem;
+  }
+  .widget { margin-bottom: 1.8rem; }
+  .widget h3 {
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    color: #666;
+    border-bottom: 1px solid #e5e5e5;
+    padding-bottom: 0.3rem;
+    margin: 0 0 0.7rem;
+  }
+  .cat-group { margin-bottom: 0.45rem; }
+  .cat-group summary {
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+  .cat-group summary::-webkit-details-marker { display: none; }
+  .cat-group summary::before {
+    content: "▸ ";
+    color: #888;
+    font-size: 0.8em;
+  }
+  .cat-group[open] > summary::before {
+    content: "▾ ";
+  }
+  .month-list, .recent-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.25rem 0 0.4rem 1.1rem;
+  }
+  .recent-list { margin-left: 0; }
+  .month-list li, .recent-list li { margin-bottom: 0.3rem; }
+  .cnt { color: #888; font-size: 0.85em; margin-left: 0.2rem; }
+  .active-link { color: #9e0028 !important; font-weight: 700; }
+
+  @media (max-width: 768px) {
+    .diary-sidebar {
+      border-right: none;
+      border-top: 1px solid #eee;
+      padding-right: 0;
+      padding-top: 1.5rem;
+    }
+  }
+</style>

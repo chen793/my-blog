@@ -1,31 +1,17 @@
 ﻿---
-import { getCollection, render } from 'astro:content';
+import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
-import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
-import { CATEGORIES, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import Sidebar from '../components/Sidebar.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 const posts = (await getCollection('blog')).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
 
-const getCatName = (post: any) => post.data.category || "日常随记";
-
-const renderedPosts = await Promise.all(
-  posts.slice(0, 6).map(async (post) => {
-    const { Content } = await render(post);
-    return { post, Content };
-  })
-);
-
-const categoryCounts = CATEGORIES.map((c) => ({
-  ...c,
-  count: posts.filter((p) => {
-    const name = getCatName(p);
-    return name === c.name || name === c.slug;
-  }).length,
-}));
+const fmtDate = (d: Date) =>
+  `${d.getFullYear()}年${String(d.getMonth() + 1).padStart(2, '0')}月${String(d.getDate()).padStart(2, '0')}日`;
 ---
 
 <!doctype html>
@@ -36,52 +22,25 @@ const categoryCounts = CATEGORIES.map((c) => ({
   <body>
     <Header />
     <main class="diary-grid">
+      <Sidebar />
       <section class="diary-stream">
-        {renderedPosts.map(({ post, Content }) => (
-          <article class="diary-entry">
-            <h2 class="entry-title">
-              <a href={`/blog/${post.id}/`}>{post.data.title}</a>
-            </h2>
-            <div class="entry-meta">
-              发布于 <FormattedDate date={post.data.pubDate} /> · 分类：{getCatName(post)}
-            </div>
-            <div class="entry-body">
-              <Content />
-            </div>
-          </article>
-        ))}
-
-        <div class="older-link">
-          <a href="/blog/">← 查看更早的全部记录</a>
-        </div>
-      </section>
-
-      <aside class="diary-sidebar">
-        <div class="widget">
-          <h3>关于本子</h3>
-          <p>像纸质日记本一样，随时记下日常想法、学习笔记、看过的书与电影，以及常用的资料。</p>
-        </div>
-
-        <div class="widget">
-          <h3>分类目录</h3>
-          <ul>
-            {categoryCounts.map((c) => (
+        <h2 class="list-heading">全部记录</h2>
+        {posts.length === 0 ? (
+          <p style="color:#777;">还没有记录，去后台写下第一篇吧。</p>
+        ) : (
+          <ul class="date-list">
+            {posts.map((post: any) => (
               <li>
-                <a href={`/category/${c.slug}/`}>{c.name}</a> ({c.count})
+                <a href={`/blog/${post.id}/`} class="date-link">
+                  <span class="ymd">{fmtDate(post.data.pubDate)}</span>
+                  <span class="title">{post.data.title}</span>
+                </a>
+                <span class="cat-tag">{post.data.category || "日常随记"}</span>
               </li>
             ))}
           </ul>
-        </div>
-
-        <div class="widget">
-          <h3>近期记录</h3>
-          <ul>
-            {posts.slice(0, 8).map((p) => (
-              <li><a href={`/blog/${p.id}/`}>{p.data.title}</a></li>
-            ))}
-          </ul>
-        </div>
-      </aside>
+        )}
+      </section>
     </main>
     <Footer />
   </body>
@@ -94,55 +53,44 @@ const categoryCounts = CATEGORIES.map((c) => ({
     gap: 2.5rem;
     align-items: start;
   }
-  .diary-entry {
-    padding-bottom: 2.2rem;
-    margin-bottom: 2.2rem;
-    border-bottom: 1px solid #ddd;
+  .list-heading {
+    margin: 0 0 1.2rem;
+    font-size: 1.25rem;
+    border-bottom: 2px solid #222;
+    padding-bottom: 0.45rem;
   }
-  .entry-title {
-    margin: 0 0 0.35rem;
-    font-size: 1.55rem;
-  }
-  .entry-title a { color: #111; }
-  .entry-title a:hover { color: #1982d1; }
-  .entry-meta {
-    font-size: 0.85rem;
-    color: #777;
-    margin-bottom: 1.1rem;
-  }
-  .entry-body {
-    overflow-wrap: break-word;
-  }
-  .older-link {
-    margin-top: 1rem;
-    font-size: 0.95rem;
-  }
-  .diary-sidebar { order: -1; border-right: 1px solid #eee; padding-right: 1.5rem;
-    font-size: 0.88rem;
-    line-height: 1.65;
-    color: #555;
-  }
-  .widget {
-    margin-bottom: 1.8rem;
-  }
-  .widget h3 {
-    font-size: 0.85rem;
-    letter-spacing: 0.05em;
-    color: #666;
-    border-bottom: 1px solid #e5e5e5;
-    padding-bottom: 0.3rem;
-    margin: 0 0 0.7rem;
-  }
-  .widget ul {
+  .date-list {
     list-style: none;
     padding: 0;
     margin: 0;
   }
-  .widget li {
-    margin-bottom: 0.45rem;
+  .date-list li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px dashed #eaeaea;
   }
-  @media (max-width: 768px) { .diary-sidebar { order: 0; border-right: none; padding-right: 0; }
-    .diary-grid { grid-template-columns: 1fr; gap: 2rem; }
+  .date-link {
+    display: flex;
+    gap: 0.9rem;
+    align-items: baseline;
+    font-size: 1.02rem;
+  }
+  .ymd {
+    color: #1982d1;
+    white-space: nowrap;
+  }
+  .title { color: #222; }
+  .date-link:hover .title { color: #1982d1; }
+  .cat-tag {
+    font-size: 0.82rem;
+    color: #888;
+    white-space: nowrap;
+  }
+  @media (max-width: 768px) {
+    .diary-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+    .diary-stream { order: -1; }
   }
 </style>
-
