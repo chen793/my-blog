@@ -22,7 +22,7 @@ export const CATEGORIES: readonly CategoryItem[] = [
     name: "学习笔记",
     mode: "sub",
     children: [
-      { slug: "smps", name: "开关电源", value: "学习笔记 / 开关电源" },
+      { slug: "smps-debug", name: "开关电源调试", value: "学习笔记 / 开关电源调试" },`n      { slug: "smps-design", name: "开关电源设计", value: "学习笔记 / 开关电源设计" },
     ],
   },
   {
@@ -40,7 +40,7 @@ export const CATEGORIES: readonly CategoryItem[] = [
 ];
 
 export function resolveCategory(raw?: string) {
-  const val = (raw || "日常随记").trim();
+  const val = (raw || "日常随记").trim() === "学习笔记 / 开关电源" ? "学习笔记 / 开关电源调试" : (raw || "日常随记").trim();
   for (const cat of CATEGORIES) {
     if (cat.children) {
       for (const sub of cat.children) {
@@ -55,3 +55,4 @@ export function resolveCategory(raw?: string) {
   }
   return { cat: CATEGORIES[0], sub: undefined };
 }
+
