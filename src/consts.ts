@@ -24,6 +24,7 @@ export const CATEGORIES: readonly CategoryItem[] = [
     children: [
       { slug: "smps-debug", name: "开关电源调试", value: "学习笔记 / 开关电源调试" },
       { slug: "smps-design", name: "开关电源设计", value: "学习笔记 / 开关电源设计" },
+      { slug: "loop-compensation", name: "环路补偿设计", value: "学习笔记 / 环路补偿设计" },
     ],
   },
   {
