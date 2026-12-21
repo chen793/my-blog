@@ -40,5 +40,3 @@ content:
       - name: body
         label: 正文
         type: rich-text
-
-
