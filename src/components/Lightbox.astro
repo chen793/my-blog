@@ -17,6 +17,40 @@
 
 <script is:inline>
   (() => {
+        // 自动把连续的纯图片段落并排成一行
+    const prose = document.querySelector('.prose');
+    if (prose) {
+      const isImgOnlyP = (el) =>
+        el &&
+        el.tagName === 'P' &&
+        el.querySelectorAll('img').length > 0 &&
+        el.textContent.trim() === '' &&
+        el.querySelectorAll('video, iframe').length === 0;
+
+      let node = prose.firstElementChild;
+      while (node) {
+        if (isImgOnlyP(node)) {
+          const group = [node];
+          let next = node.nextElementSibling;
+          while (isImgOnlyP(next)) {
+            group.push(next);
+            next = next.nextElementSibling;
+          }
+          if (group.length > 1 || node.querySelectorAll('img').length > 1) {
+            const gallery = document.createElement('div');
+            gallery.className = 'img-row';
+            prose.insertBefore(gallery, group[0]);
+            group.forEach((p) => {
+              p.querySelectorAll('img').forEach((img) => gallery.appendChild(img));
+              p.remove();
+            });
+          }
+          node = next;
+        } else {
+          node = node.nextElementSibling;
+        }
+      }
+    }
     const imgs = Array.from(document.querySelectorAll('.prose img'));
     if (!imgs.length) return;
 
@@ -316,6 +350,40 @@ git pull
 
 <script is:inline>
   (() => {
+        // 自动把连续的纯图片段落并排成一行
+    const prose = document.querySelector('.prose');
+    if (prose) {
+      const isImgOnlyP = (el) =>
+        el &&
+        el.tagName === 'P' &&
+        el.querySelectorAll('img').length > 0 &&
+        el.textContent.trim() === '' &&
+        el.querySelectorAll('video, iframe').length === 0;
+
+      let node = prose.firstElementChild;
+      while (node) {
+        if (isImgOnlyP(node)) {
+          const group = [node];
+          let next = node.nextElementSibling;
+          while (isImgOnlyP(next)) {
+            group.push(next);
+            next = next.nextElementSibling;
+          }
+          if (group.length > 1 || node.querySelectorAll('img').length > 1) {
+            const gallery = document.createElement('div');
+            gallery.className = 'img-row';
+            prose.insertBefore(gallery, group[0]);
+            group.forEach((p) => {
+              p.querySelectorAll('img').forEach((img) => gallery.appendChild(img));
+              p.remove();
+            });
+          }
+          node = next;
+        } else {
+          node = node.nextElementSibling;
+        }
+      }
+    }
     const imgs = Array.from(document.querySelectorAll('.prose img'));
     if (!imgs.length) return;
 
@@ -596,3 +664,4 @@ git pull
     .lb-next { right: 0.5rem; width: 40px; height: 40px; }
   }
 </style>
+
