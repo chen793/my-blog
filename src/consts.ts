@@ -38,6 +38,7 @@ export const CATEGORIES: readonly CategoryItem[] = [
     ],
   },
   { slug: "reading", name: "书影摘录", mode: "month" },
+  { slug: "daydreams", name: "白日梦话", mode: "month" },
   { slug: "resources", name: "资料 / PDF", mode: "month" },
 ];
 
