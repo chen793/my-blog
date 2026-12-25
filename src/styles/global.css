@@ -89,3 +89,5 @@ hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
 .prose p { text-indent: 2em; margin-bottom: 1.25rem; } .prose p:has(img), .prose p:has(video) { text-indent: 0; }
 
 .prose img, .prose video { max-height: 450px; width: auto; max-width: 100%; margin: 1.2rem auto; border-radius: 4px; }
+
+.prose img { max-height: 280px; width: auto; max-width: 100%; cursor: zoom-in; border: 1px solid #e5e7eb; transition: opacity 0.15s ease; } .prose img:hover { opacity: 0.9; }

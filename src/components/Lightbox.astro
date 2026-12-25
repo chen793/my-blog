@@ -1,0 +1,135 @@
+﻿<div id="lightbox" class="lb-overlay" aria-hidden="true">
+  <button id="lb-close" class="lb-btn lb-close" aria-label="关闭">×</button>
+  <button id="lb-prev" class="lb-btn lb-prev" aria-label="上一张">‹</button>
+  <figure class="lb-stage">
+    <img id="lb-img" src="" alt="" />
+    <figcaption id="lb-caption" class="lb-caption"></figcaption>
+  </figure>
+  <button id="lb-next" class="lb-btn lb-next" aria-label="下一张">›</button>
+</div>
+
+<script is:inline>
+  (() => {
+    const imgs = Array.from(document.querySelectorAll('.prose img'));
+    if (!imgs.length) return;
+
+    const overlay = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lb-img');
+    const lbCaption = document.getElementById('lb-caption');
+    const prevBtn = document.getElementById('lb-prev');
+    const nextBtn = document.getElementById('lb-next');
+    const closeBtn = document.getElementById('lb-close');
+    let current = 0;
+
+    function show(index) {
+      current = (index + imgs.length) % imgs.length;
+      const target = imgs[current];
+      lbImg.src = target.currentSrc || target.src;
+      lbImg.alt = target.alt || '';
+      const altText = target.alt ? ` · ${target.alt}` : '';
+      lbCaption.textContent = `${current + 1} / ${imgs.length}${altText}`;
+      const multi = imgs.length > 1;
+      prevBtn.style.display = multi ? 'flex' : 'none';
+      nextBtn.style.display = multi ? 'flex' : 'none';
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function hide() {
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    imgs.forEach((img, i) => {
+      img.addEventListener('click', () => show(i));
+    });
+
+    prevBtn.addEventListener('click', (e) => { e.stopPropagation(); show(current - 1); });
+    nextBtn.addEventListener('click', (e) => { e.stopPropagation(); show(current + 1); });
+    closeBtn.addEventListener('click', (e) => { e.stopPropagation(); hide(); });
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) hide(); });
+
+    document.addEventListener('keydown', (e) => {
+      if (!overlay.classList.contains('open')) return;
+      if (e.key === 'Escape') hide();
+      if (e.key === 'ArrowLeft' && imgs.length > 1) show(current - 1);
+      if (e.key === 'ArrowRight' && imgs.length > 1) show(current + 1);
+    });
+  })();
+</script>
+
+<style>
+  .lb-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.88);
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+  .lb-overlay.open { display: flex; }
+  .lb-stage {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 90vw;
+    max-height: 90vh;
+  }
+  #lb-img {
+    max-width: 90vw;
+    max-height: 82vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    margin: 0;
+    border-radius: 3px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+  }
+  .lb-caption {
+    color: #ddd;
+    font-size: 0.9rem;
+    margin-top: 0.75rem;
+    text-align: center;
+  }
+  .lb-btn {
+    position: fixed;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease;
+    user-select: none;
+  }
+  .lb-btn:hover { background: rgba(255, 255, 255, 0.3); }
+  .lb-close {
+    top: 1.2rem;
+    right: 1.5rem;
+    width: 42px;
+    height: 42px;
+    font-size: 1.8rem;
+    line-height: 1;
+  }
+  .lb-prev, .lb-next {
+    top: 50%;
+    transform: translateY(-50%);
+    width: 48px;
+    height: 48px;
+    font-size: 2.2rem;
+    line-height: 1;
+  }
+  .lb-prev { left: 1.2rem; }
+  .lb-next { right: 1.2rem; }
+  @media (max-width: 768px) {
+    .lb-prev { left: 0.5rem; width: 40px; height: 40px; }
+    .lb-next { right: 0.5rem; width: 40px; height: 40px; }
+  }
+</style>
