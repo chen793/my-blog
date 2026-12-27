@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>母线纹波与反激电流 · 12 V / 5 A</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f7;color:#172e40;font:14px/1.55 system-ui,"Microsoft YaHei","PingFang SC",sans-serif;--teal:#007f75;--orange:#c0591b;--ink:#172e40;--sub:#546c7e;--edge:#dce5e9;font-variant-numeric:tabular-nums}main{width:calc(100% - 48px);max-width:1240px;margin:auto;padding:26px 0 42px}header,.row,.bar,.field,.line,.logo{display:flex;align-items:center;justify-content:space-between;gap:10px}header{margin-bottom:21px}.logo{justify-content:flex-start;gap:14px}.mark{width:51px;height:51px;flex-shrink:0}h1,h2,p{margin:0}h1{font-size:clamp(21px,2.1vw,28px);line-height:1.3;letter-spacing:.01em}h2{font-size:17px;display:flex;align-items:center;gap:10px}small,.sub{color:var(--sub);font-size:12px}.kicker{font-size:12px;font-weight:600;color:var(--teal);letter-spacing:1.1px;margin-bottom:3px}.num{font:600 13px monospace;background:#e3f4f0;color:var(--teal);padding:4px 6px;border-radius:5px}.lab{display:grid;grid-template-columns:318px minmax(0,1fr);border:1px solid #d8e2e7;background:#fff;box-shadow:0 4px 12px #1a435005;border-radius:16px;margin-bottom:18px;overflow:hidden}.panel,.plot{padding:21px 23px;min-width:0}.panel{background:#fbfcfd;border-right:1px solid var(--edge)}.panel h2{margin-bottom:15px}button,input,select{font:inherit;color:inherit;font-variant-numeric:tabular-nums}button,select{background:white;cursor:pointer;border:1px solid #d1dde2;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:500}button:hover,select:hover{border-color:#00877b;color:var(--teal)}button.active{color:#fff;background:#007f75;border-color:#007f75}button:active{transform:translateY(1px)}:focus-visible{outline:3px solid #81cbbe;outline-offset:2px}.presets{display:flex;flex-wrap:wrap;gap:6px}.presets button{padding:6px 10px}.group{display:flex;background:#ebf1f3;border-radius:9px;padding:3px;gap:2px}.group button{background:none;border:0;color:var(--sub);padding:5px 9px;font-size:12px;flex:1;white-space:nowrap}.group .active{background:white;box-shadow:0 1px 4px #23465421;color:var(--teal);font-weight:700}.control{margin:12px 0 0}.field{font-size:13px;font-weight:550}.val{display:flex;align-items:center;gap:5px;color:var(--teal)}.val small{width:24px;font-weight:400}.val input{width:85px;min-width:0;text-align:right;padding:3px 6px;border-radius:6px;border:1px solid var(--edge);font:600 14px/1.4 ui-monospace,Consolas,monospace;color:inherit;background:white;appearance:textfield;-moz-appearance:textfield}input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}input[type=range]{--pc:50%;--r:var(--teal);background:linear-gradient(to right,var(--r) 0,var(--r) var(--pc),#dce6eb var(--pc),#dce6eb 100%) no-repeat center/100% 5px;display:block;width:100%;margin:2px 0 0;cursor:pointer;-webkit-appearance:none;appearance:none;height:20px;outline-offset:0}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--r);border:2px solid white;box-shadow:0 0 0 1px var(--r)}input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--r);border:2px solid white;box-shadow:0 0 0 1px var(--r)}.cut{border-top:1px solid var(--edge);margin-top:13px;padding-top:12px}.hint{font-size:12px;color:var(--sub);line-height:1.7;margin-top:8px}.bar{flex-wrap:wrap}.bar strong{font-size:15px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0 8px;gap:10px}.stat{padding-left:14px;border-left:1px solid var(--edge)}.stat:first-child{border:none;padding:0}.stat span{color:var(--sub);display:block;font-size:13px}.stat b{font-size:clamp(20px,2.05vw,29px);line-height:1.5;font-weight:650;letter-spacing:-.5px}.stat i{font-size:13px;font-style:normal;font-weight:500;margin-left:4px}.teal{color:var(--teal)}.orange{color:var(--orange)}.graph{display:block;width:100%;height:233px;overflow:visible;font:12px system-ui,"Microsoft YaHei",sans-serif}.graph text{font-variant-numeric:tabular-nums}#bus{touch-action:pan-y;cursor:crosshair}.line{justify-content:flex-start;flex-wrap:wrap;font-size:12px;color:var(--sub);gap:15px}.line span:before{content:"";display:inline-block;width:19px;border-top:3px solid var(--teal);vertical-align:middle;margin-right:6px}.line .dash:before{border-top:2px dashed #708ba0}.line .amber:before{border-color:var(--orange)}.cursor{display:flex;align-items:center;gap:14px;background:#f0f8f7;border-radius:10px;padding:10px 13px;margin-top:10px;color:var(--teal);font-size:13px;font-weight:600}.cursor label{white-space:nowrap}.cursor b{white-space:nowrap;font:600 14px monospace}.cursor button{font-size:12px;white-space:nowrap;padding:4px 7px}.cursor input{min-width:40px;margin:0}.formula{font:13px/1.85 ui-monospace,Consolas,"Microsoft YaHei",monospace;overflow-wrap:anywhere;color:#27495d;padding:11px 14px;background:#f4f7fa;border-radius:9px;margin-top:12px}.formula strong{color:var(--teal)}.warn{color:#9d4109;background:#fff2e3;padding:9px 11px;border-radius:8px;font-size:13px;margin-top:10px}.warn:empty,[hidden]{display:none!important}.tag{color:#007466;background:#def4ed;font:600 13px/1.6 monospace;padding:3px 9px;border-radius:6px}.tag.hot{color:#a54c14;background:#fff0df}select{width:100%;margin:6px 0 12px;padding:8px}.label{font-size:12px;color:var(--sub)}details{margin-top:12px}summary{cursor:pointer;font-size:13px;font-weight:600;color:#355369}summary:hover{color:var(--teal)}.notes{background:white;border:1px solid var(--edge);border-radius:12px;padding:15px 20px;font-size:13px}.notes p{margin:11px 0 4px;line-height:1.8}table{width:100%;font-size:13px;border-collapse:collapse;text-align:right;margin-top:9px}th,td{padding:7px 6px;border-bottom:1px solid #e3eaef;white-space:nowrap}th{color:var(--sub);font-size:12px;font-weight:500}th:first-child,td:first-child{text-align:left}tr:last-child td{border:0}.scroll{overflow-x:auto}.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:16px;color:var(--sub);font-size:12px}a{color:var(--teal)}.equation{line-height:1.8;margin:12px 0;color:#3e586b;font-size:13px}
+@media(max-width:1000px){.lab{grid-template-columns:285px minmax(0,1fr)}.panel,.plot{padding:17px}.stat{padding-left:8px}.stat b{font-size:21px}.stat i{font-size:11px}.stat span{font-size:12px}main{width:calc(100% - 28px)}}
+@media(max-width:820px){.lab{grid-template-columns:1fr}.panel{border:0;border-bottom:1px solid var(--edge)}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}.stat b{font-size:24px}.graph{height:211px}.panel h2{margin-bottom:10px}.panel .group{max-width:395px}.panel select{max-width:380px;display:block}.cursor{gap:9px}.mark{width:42px;height:42px}main{padding:16px 0}header{margin-bottom:16px}}
+@media(max-width:550px){main{width:calc(100% - 16px)}.mark{display:none}.plot,.panel{padding:14px}.controls{column-gap:14px}.field{align-items:flex-start;flex-direction:column;gap:3px;font-size:12px}.val input{width:90px;font-size:16px;text-align:left}.stat{padding:0;border:0}.stats{grid-template-columns:repeat(2,1fr);gap:6px 12px;margin:12px 0 4px}.stat b{font-size:22px}.cursor{flex-wrap:wrap;padding:8px 10px}.cursor input{order:4;flex:1 0 100%}.cursor b{margin-right:auto}.bar{gap:6px}.graph{height:202px}.kicker{font-size:10px}h1{font-size:20px}header{padding:0 6px}header button{padding:7px 9px}.formula{padding:10px;font-size:12px}.presets button{font-size:12px;padding:6px 8px}.notes{padding:12px}.line{gap:8px}.group button{padding:6px}.panel .hint{margin-top:5px}}
+
+#sweep{height:314px;touch-action:pan-y;cursor:crosshair}.sweep-box{background:#fff;padding:20px 23px;border-radius:16px;border:1px solid var(--edge);margin-bottom:18px}#hold{accent-color:var(--teal);margin:0 5px 0 0;vertical-align:middle}.lock{color:#007f75;font-weight:600;cursor:pointer;font-size:12px}.sweep-box .hint{margin-bottom:8px}.sweep-box .bar{margin-bottom:8px}.sweep-box .presets{align-items:center}.sweep-box button{padding:4px 10px}.sweep-box .line{padding-top:4px}.line .slate:before{border-color:#5378a8}.tip{color:#547083;font-size:12px}
+@supports not (aspect-ratio:1/1){.mark,.line span,.num,.cursor label,#vs,.presets button{margin-right:7px}.val input,#probe{margin-right:5px}.presets button{margin-bottom:3px}.cursor input{margin-right:6px}}
+@media(max-width:550px){.sweep-box{padding:14px}.presets button{padding:5px 7px}.stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.stat b{overflow-wrap:anywhere}}
+</style></head>
+<body>
+<main>
+<header><div class="logo"><svg class="mark" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#007f75"/><path d="M8 32H13L19 15L25 38L32 20L37 32H44" fill="none" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><div><div class="kicker">12 V / 5 A　·　FLYBACK LAB</div><h1>母线纹波与反激电流</h1></div></div><button id="reset">↺ 重置</button></header>
+<section class="lab">
+<div class="panel">
+<h2><span class="num">01</span>整流与滤波</h2>
+<div class="presets"><button id="p90">谷值 90 V</button><button id="p100">谷值 100 V</button><button id="p220">220 Vac</button></div>
+<div id="front" class="controls"></div>
+<div class="cut"><div class="row"><b class="sub">反向计算电容量</b><label class="lock"><input type="checkbox" id="hold">锁定纹波</label></div>
+<div id="inverse" class="controls"></div></div>
+<div class="hint" id="how"></div>
+<details class="cut"><summary>充电时间、负载、效率与电容偏差</summary><div id="extra" class="controls"></div></details>
+</div>
+<div class="plot">
+<div class="bar"><strong>母线电压 <span class="sub">V<sub>bus</sub> / V</span></strong><div class="group"><button id="f50">50 Hz</button><button id="f60">60 Hz</button></div></div>
+<div class="stats" id="vStats"></div>
+<svg class="graph" id="bus" role="img" aria-label="两个整流周期的母线电压和取样位置"></svg>
+<div class="bar"><div class="line"><span>恒功率放电</span><span class="dash">充电示意</span></div><small id="cycle"></small></div>
+<div class="cursor"><label for="phase">取样时刻</label><input type="range" id="phase" min="0" max="10000" step="1"><b id="probe"></b><button id="trough">跟踪谷值</button></div>
+<p class="hint">在曲线上左右拖动游标，可查看该时刻的反激波形。横轴单位为 ms。</p>
+<div id="vWarn" class="warn" role="status"></div>
+<div class="formula" id="capEq"></div>
+</div>
+</section>
+<section class="lab">
+<div class="panel">
+<h2><span class="num">02</span>反激工作点</h2>
+<label class="label" for="tx">变压器 · 原边 / 副边</label>
+<select id="tx"><option value="0">第一版　20 : 3　213.4 μH</option><option value="1" selected>第二版　20 : 3　168.37 μH</option><option value="2">实物参数　20 : 4　168 μH</option><option value="3">自定义绕组与电感</option></select>
+<div id="custom" hidden class="controls"></div>
+<div class="group"><button id="reg">稳压 12 V</button><button id="fixed">固定占空比</button><button id="lim">峰值限流</button></div>
+<div id="drive"></div><p class="hint" id="explain"></p>
+<div id="general" class="controls cut"></div>
+<div id="load" class="equation"></div>
+<div id="swEq" class="formula"></div>
+<details><summary>展开当前工作点的代入过程</summary><div class="formula" id="calc"></div></details>
+</div>
+<div class="plot">
+<div class="bar"><strong>励磁电流 <span class="sub">折算至原边 / A</span></strong><div class="row"><b class="teal" id="vs"></b><span class="tag" id="mode"></span></div></div>
+<div class="stats" id="iStats"></div>
+<svg class="graph" id="current" role="img" aria-label="一个开关周期内折算到原边的励磁电流"></svg>
+<div class="bar"><div class="line"><span>MOSFET 导通</span><span class="amber">副边传能</span><span class="dash">空闲</span></div><small>时间 / μs</small></div>
+<p class="hint" id="timing"></p>
+<div id="iWarn" class="warn"></div>
+<div class="scroll"><table><thead><tr><th>位置</th><th>母线 V</th><th>占空比</th><th>谷值 A</th><th>峰值 A</th><th>输出 V</th><th>模式</th></tr></thead><tbody id="points"></tbody></table></div>
+</div>
+</section>
+<section class="sweep-box">
+<div class="bar"><h2><span class="num">03</span>输入电压扫描</h2>
+<div class="presets"><b id="scanv" class="teal"></b><button id="line85">85 V</button><button id="line120">120 V</button><button id="line220">220 V</button><button id="line265">265 V</button></div></div>
+<p class="hint" id="scanhelp"></p>
+<svg class="graph" id="sweep" role="img" aria-label="调节交流输入时，母线谷底的占空比、励磁电流峰谷和输出电压变化"></svg>
+<div class="line"><span>占空比 / 电流峰值</span><span class="slate">电流谷值</span><span class="amber">输出电压</span><small>横轴为交流有效值 / V</small></div>
+</section>
+<details class="notes"><summary>计算依据 · 为什么手稿、稳态模型和实测值有差别？</summary>
+<p><b>输入滤波</b>　忽略桥堆压降，以交流峰值为放电起点。全波整流相邻峰值相隔 1/(2f<sub>L</sub>)。放电段满足 ½C(V<sub>pk</sub>² − V²) = P<sub>in</sub>t。补充充电段用平滑虚线连接，时间由整流周期减去设定放电时间得到。这里没有计算二极管的真实导通角、输入阻抗或充电电流。</p>
+<p>85 Vac 的理想峰值为 120.208 V。笔记用约 120 V 描述纹波，分母保留 2 × 85²。固定 90 V 和 100 V 谷值时，容量分别为 188.98 μF 和 269.66 μF。严格限定 30 V 和 20 V 纹波，容量分别为 190.10 μF 和 272.21 μF。以上均按 75 W、8 ms 计算。按 −20% 负偏差折算时，直接保留计算精度得到 236.22 μF，手稿先取 189 μF 再除以 0.8，得到 236.25 μF。</p>
+<p><b>反激变换</b>　取样点按局部稳态求解。上图以额定负载功率和效率估计输入功率，下图用 R = 12 / I<sub>额定</sub> 表示电阻负载，只保留副边二极管 0.5 V 压降。调节下图的占空比或限流值不会重算上图的负载功率。无反馈补偿、输出电容瞬态、磁饱和或实际保护电路模型。</p>
+<p>令 n = N<sub>p</sub>/N<sub>s</sub>，V 为取样母线电压。CCM 下 V<sub>o</sub> = VD/[n(1−D)] − V<sub>F</sub>，导通段电流均值为 I<sub>o</sub>/[n(1−D)]，峰谷各偏离均值 ΔI/2。若谷值降至零，按 DCM 校验，V<sub>o</sub>(V<sub>o</sub>+V<sub>F</sub>)/R = ½ L<sub>p</sub>I<sub>pk</sub>² f<sub>s</sub>，传能时间占比 D₂ = VD/[n(V<sub>o</sub>+V<sub>F</sub>)]。BCM 为两者分界。橙线表示折算的励磁电流，MOSFET 关断后其漏极电流理想值为零。</p>
+<p id="compare"></p>
+<p><b>满载实测记录</b>　电子负载设为 5 A。85 Vac 时输出从 9.36 V 逐步升至 9.73 V、9.79 V，TL431 的 REF 曾测得 2.16 V。220 Vac 时输出 11.35 V。REF 尖峰间隔不能直接当作栅极导通时间。实际掉压的原因还需要结合 VGS、CS 和母线波形判断。</p>
+<p>参考资料　<a href="https://www.ti.com/lit/ds/symlink/uc3842.pdf#page=24" target="_blank" rel="noopener">TI UCx84x 数据手册，反激设计示例</a>。此工具用于复算与观察趋势，不能据此确定器件的安全工作范围。</p>
+</details>
+<div class="foot"><span>12 V / 5 A　·　输入滤波与变压器设计</span><span>本地计算　/　可离线使用</span></div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), fmt=(n,k=2)=>Number.isFinite(n)?n.toFixed(k):'—',clip=(v,l,h)=>Math.max(l,Math.min(h,v));
+const Txs=[[20,3,213.4],[20,3,168.37],[20,4,168]];
+let s,forms={},scale={};
+function defaults(){
+ s={vac:85,c:1200000/6350,td:8,f:50,io:5,eta:80,tol:20,hold:false,track:true,phase:0,tx:1,np:20,ns:3,L:168.37,fs:100,ctrl:'reg',duty:48.08,limA:2.5};
+}
+function front(){
+ const high=Math.SQRT2*s.vac,period=500/s.f,power=12*s.io*100/s.eta,end=s.c*high*high/(2000*power),bad=s.td>end+1e-9;
+ const low=Math.sqrt(Math.max(0,high*high-2000*power*s.td/s.c)),drop=high-low;
+ function at(t){
+  if(t<=s.td+1e-10)return t>end+1e-10?null:Math.sqrt(Math.max(0,high*high-2000*power*t/s.c));
+  if(bad)return null;
+  const u=(t-s.td)/(period-s.td);
+  return low+drop*Math.sin(Math.PI/2*u);
+ }
+ return {high,low,drop,bad,power,period,end,at};
+}
+function fly(v){
+ if(!(v>0.001))return null;
+ const n=s.np/s.ns,a=s.L*s.fs/1000,R=12/s.io,vf=.5;
+ function op(d){
+  let di=v*d/a,vo=v*d/(n*(1-d))-vf,iv=vo/(R*n*(1-d))-di/2,q=1-d;
+  if(iv<0){
+   iv=0;vo=(Math.sqrt(vf*vf+2*R*a*di*di)-vf)/2;q=v*d/(n*(vo+vf));
+  }
+  const ip=iv+di,idle=Math.max(0,1-d-q);
+  return {d,vo,iv,ip,di,q,idle,mode:iv>1e-6?'CCM':idle>1e-6?'DCM':'BCM',out:vo/R,n,slope:v/s.L};
+ }
+ const req=Math.min(12.5*n/(v+12.5*n),Math.sqrt(2*a*12.5*s.io)/v);
+ let x=op(s.ctrl==='fixed'?s.duty/100:req);
+ if(s.ctrl==='lim'&&x.ip>s.limA){
+  let lo=0,hi=req;
+  for(let i=0;i<56;i++){let mid=(lo+hi)/2;if(op(mid).ip>s.limA)hi=mid;else lo=mid}
+  x=op(lo);x.limited=true;
+ }
+ x.req=req;
+ return x;
+}
+function sync(t){
+ if(t==='c')s.hold=false;
+ if(s.hold&&['vac','io','eta','td','tc','f'].includes(t)){
+  if(t==='tc')s.td=500/s.f-s.tc;
+  s.drop=clip(s.drop,.01,Math.SQRT2*s.vac-.01);t='drop';
+ }
+ const a=front();
+ if(t==='drop'||t==='low'){
+  const delta=t==='low'?a.high-s.low:s.drop;
+  s.c=2000*a.power*s.td/(delta*(2*a.high-delta));
+ }
+ if(t==='tc')s.td=a.period-s.tc;
+ render();
+}
+function bind(k,l,u,lo,hi,step,dec,host){
+ const wrap=document.createElement('div');wrap.className='control';wrap.id='w'+k;
+ wrap.innerHTML='<div class="field"><label for="n'+k+'">'+l+'</label><div class="val"><input type="number" inputmode="decimal" step="any" id="n'+k+'"><small>'+u+'</small></div></div><input type="range" aria-label="'+l+'" id="r'+k+'">';
+ $(host).appendChild(wrap);
+ const r=$('r'+k),b=$('n'+k);
+ forms[k]={r,b,lo,hi,step,dec};
+ r.oninput=()=>{s[k]=+r.value;sync(k)};
+ b.onchange=()=>{if(b.value!==''&&isFinite(+b.value)){s[k]=clip(dec===0?Math.round(+b.value):+b.value,+b.min,+b.max);sync(k)} b.value=fmt(s[k],dec)};
+ b.onblur=()=>{b.value=fmt(s[k],(k==='c'||k==='drop')&&s[k]<.01?5:dec)};
+ b.onkeydown=e=>{if(e.key==='Enter')b.blur()};
+}
+function paintRange(r){r.style.setProperty('--pc',clip(100*(r.value-r.min)/(r.max-r.min),0,100)+'%')}
+function showControls(a){
+ s.drop=a.drop;s.low=a.low;s.tc=a.period-s.td;
+ for(const k in forms){
+  const {r,b,lo,hi,step,dec}=forms[k];
+  let m=hi,h=lo;
+  if(k==='drop'||k==='low'){m=Math.floor((a.high-.01)*100)/100;h=.01}
+  if(k==='td'||k==='tc')m=Math.floor((a.period-.05)*100)/100;
+  r.min=h;r.max=m;r.step=step;
+  b.min=h;b.max=k==='c'?1e8:m;
+  if(k==='c'&&s.c>hi)r.max=Math.ceil(s.c/100)*100;
+  if(k==='c'&&s.c<1)r.step=.001;
+  if(k==='c'&&s.c<lo){r.min=.0001;b.min=.0001;}
+  if(document.activeElement!==b)b.value=fmt(s[k],(k==='c'||k==='drop')&&s[k]<.01?5:dec);
+  r.value=s[k];paintRange(r);
+ }
+ $('hold').checked=s.hold;
+ $('how').textContent=s.hold?'调整输入、时间或负载时，电容随目标纹波变化。若峰值不足，纹波会被限制。手动改电容可解除锁定。':'拖动纹波或谷值，反算有效电容。锁定纹波后，改变放电时间也能反算电容。';
+ $('tx').value=s.tx;
+ $('custom').hidden=s.tx!==3;
+ $('wduty').hidden=s.ctrl!=='fixed';$('wlimA').hidden=s.ctrl!=='lim';
+ for(const k of ['reg','fixed','lim','f50','f60','trough','p90','p100','p220']){
+  const on=s.ctrl===k||'f'+s.f===k||(k==='trough'&&s.track)||(s.vac===85&&s.td===8&&s.f===50&&Math.abs(a.power-75)<1e-7&&((k==='p90'&&Math.abs(a.low-90)<.001)||(k==='p100'&&Math.abs(a.low-100)<.001)))||(k==='p220'&&s.vac===220);
+  $(k).classList.toggle('active',on);$(k).setAttribute('aria-pressed',String(on));
+ }
+ $('phase').value=Math.round(s.phase*10000);paintRange($('phase'));
+}
+const teal='#007f75',orange='#c0591b',muted='#597486',grid='#dce7ed',ink='#193447';
+function txt(x,y,str,color=muted,anchor='middle',weight=400,size=12){
+ return '<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" font-weight="'+weight+'" fill="'+color+'">'+str+'</text>';
+}
+function path(d,color,w=1,dash='',fill='none'){
+ return '<path d="'+d+'" stroke="'+color+'" stroke-width="'+w+'" fill="'+fill+'" stroke-linejoin="round" stroke-linecap="round"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
+}
+function line(x,y,X,Y,c=grid,w=1,dash=''){return path('M'+x+','+y+'L'+X+','+Y,c,w,dash)}
+function point(x,y,c,r=4){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="white" stroke-width="1.7"/>'}
+function base(id,xmax,ymin,ymax,nx,ny){
+ const el=$(id),W=Math.max(225,el.clientWidth),H=el.clientHeight||230,l=W<430?39:47,r=W-16,t=26,b=H-28;
+ const X=v=>l+(r-l)*v/xmax,Y=v=>b-(v-ymin)*(b-t)/(ymax-ymin);
+ el.setAttribute('viewBox','0 0 '+W+' '+H);
+ let out='';
+ for(let i=0;i<=ny;i++){
+  let v=ymin+(ymax-ymin)*i/ny;
+  out+=line(l,Y(v),r,Y(v))+txt(l-7,Y(v)+4,Number(fmt(v,ymax-ymin<.5?3:ymax-ymin<5?2:1)),muted,'end',400,11);
+ }
+ for(let i=0;i<=nx;i++){
+  let v=xmax*i/nx;
+  out+=line(X(v),t,X(v),b)+txt(X(v),b+19,Number(fmt(v,2)),muted,'middle',400,11);
+ }
+ return {W,H,l,r,t,b,X,Y,out,el};
+}
+function drawBus(a,t,v){
+ const span=Math.max(1,a.drop),lo=Math.max(0,a.low-span*.23),hi=a.high+span*.16;
+ const g=base('bus',2*a.period,lo,hi,$('bus').clientWidth<480?4:8,4);
+ const {X,Y,l,r,b,W}=g;
+ scale={l,r};
+ let z='<defs><linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#079889" stop-opacity=".17"/><stop offset="1" stop-color="#079889" stop-opacity=".015"/></linearGradient></defs>'+g.out;
+ z+=line(l,Y(a.high),r,Y(a.high),teal,1,'4 4')+line(l,Y(a.low),r,Y(a.low),orange,1,'4 4');
+ for(let i=0;i<2;i++){
+  let x0=i*a.period,d='',e='',last=Math.min(a.end,s.td);
+  for(let j=0;j<=110;j++){
+   let u=last*j/110;
+   d+=(j?'L':'M')+X(x0+u)+','+Y(a.at(u));
+   if(!a.bad){
+    let q=s.td+(a.period-s.td)*j/110;
+    e+=(j?'L':'M')+X(x0+q)+','+Y(a.at(q));
+   }
+  }
+  z+=path(d+'L'+X(x0+last)+','+b+'L'+X(x0)+','+b+'Z','none',0,'','url(#fade)')+path(d,teal,2.7);
+  if(!a.bad)z+=path(e,'#708ba0',2,'5 4');
+  z+=point(X(x0),Y(a.high),teal)+point(X(x0+last),Y(a.low),orange);
+ }
+ z+=txt(l,15,'峰值 '+fmt(a.high)+' V',teal,'start',600)+txt(r,15,a.bad?'储能耗尽':'谷值 '+fmt(a.low)+' V',orange,'end',600);
+ if(v!==null){
+  z+=line(X(t),g.t,X(t),b,ink,1.4,'3 3')+point(X(t),Y(v),ink,5);
+  if(W>465){
+   const pos=clip(X(t),l+64,r-64),py=Y(v)<(b+g.t)/2?Y(v)+30:Y(v)-26;
+   z+='<rect x="'+(pos-60)+'" y="'+(py-14)+'" width="120" height="24" rx="6" fill="#193447"/>'+txt(pos,py+2,fmt(t)+' ms · '+fmt(v)+' V','white','middle',500,11);
+  }
+ }
+ g.el.innerHTML=z;
+}
+function drawI(o){
+ const T=1000/s.fs,hi=o?Math.max(.1,o.ip*1.2):1;
+ const g=base('current',T,0,hi,$('current').clientWidth<500?4:8,4),{X,Y,l,r,b,t,W}=g;
+ let z=g.out;
+ if(!o){g.el.innerHTML=z+txt((l+r)/2,(b+t)/2,'此处无有效母线电压',orange);return}
+ let x=X(o.d*T),end=X((o.d+o.q)*T),top=Y(o.ip),bottom=Y(o.iv);
+ z+=path('M'+l+','+bottom+'L'+x+','+top+'V'+b+'H'+l+'Z','none',0,'','#e0f5f0');
+ z+=path('M'+x+','+top+'L'+end+','+bottom+'V'+b+'H'+x+'Z','none',0,'','#fff0df');
+ z+=line(x,t,x,b,muted,1,'4 4')+line(l,bottom,x,top,teal,2.8)+line(x,top,end,bottom,orange,2.8);
+ if(o.idle>1e-6)z+=line(end,b,r,b,muted,2,'5 4');
+ z+=point(l,bottom,teal)+point(x,top,ink)+point(end,bottom,orange);
+ z+=txt(l,15,'导通 '+fmt(o.d*T)+' μs',teal,'start',600)+txt(r,15,'传能 '+fmt(o.q*T)+' μs',orange,'end',600);
+ z+=txt(clip(x,l+37,r-37),top-10,fmt(o.ip,3)+' A',ink,'middle',650);
+ if(x-l>83&&top+31<bottom)z+=txt(l+4,Math.max(t+12,bottom-21-52*(bottom-top)/(x-l)),fmt(o.iv,3)+' A',teal,'start',600,11);
+ if(r-end>60)z+=txt((r+end)/2,b-12,'空闲',muted);
+ g.el.innerHTML=z;
+}
+function stats(id,items){
+ $(id).innerHTML=items.map(([txt,v,u,c])=>'<div class="stat '+(c||'')+'"><span>'+txt+'</span><b>'+v+'</b><i>'+u+'</i></div>').join('');
+}
+let scanScale;
+function scan(a){
+ const el=$('sweep'),W=Math.max(230,el.clientWidth),H=el.clientHeight||310;
+ const l=W<450?38:52,r=W-18,X=u=>l+(u-60)*(r-l)/205;
+ el.setAttribute('viewBox','0 0 '+W+' '+H);scanScale={l,r};
+ const work=u=>{
+  let hi=Math.SQRT2*u;
+  return fly(s.hold?hi-s.drop:Math.sqrt(Math.max(0,hi*hi-2000*a.power*s.td/s.c)));
+ };
+ const samples=Array.from({length:411},(_,i)=>work(60+i/2));
+ const here=work(s.vac),cursor=X(s.vac);
+ let z='';
+ const ticks=W<450?[60,85,130,175,220,265]:[60,85,100,120,145,170,195,220,245,265];
+ for(const u of ticks)z+=line(X(u),20,X(u),H-25,grid,1,'3 4')+txt(X(u),H-6,u,muted,'middle',400,11);
+ const rows=[['占空比','d','%',teal],['励磁电流','ip',' A',teal],['输出电压','vo',' V',orange]];
+ rows.forEach(([name,k,unit,c],idx)=>{
+  const mult=k==='d'?100:1, y0=idx*(H-22)/3,top=y0+24,bt=y0+(H-22)/3-6;
+  let max=Math.max(k==='vo'?12:0.01,...samples.map(p=>p?p[k]*mult:0))*1.12;
+  const Y=val=>bt-(bt-top)*val/max;
+  z+=txt(l,y0+14,name,ink,'start',600)+txt(r,y0+14,here?(k==='ip'?'谷 '+fmt(here.iv,3)+'　峰 ':'')+fmt(here[k]*mult,k==='ip'?3:2)+unit:'储能不足',c,'end',600);
+  z+=line(l,bt,r,bt)+line(l,top,r,top)+txt(l-6,bt+3,'0',muted,'end',400,10)+txt(l-6,top+3,Number(fmt(max,max>100?0:1)),muted,'end',400,10);
+  if(k==='vo'&&max>14)z+=line(l,Y(12),r,Y(12),orange,1,'4 5');
+  for(let key of (k==='ip'?['ip','iv']:[k])){
+   const clr=key==='iv'?'#5378a8':c;
+   let d='';
+   samples.forEach((p,j)=>{if(p)d+=(d?'L':'M')+X(60+j/2)+','+Y(p[key]*mult)});
+   if(d)z+=path(d,clr,2.3);
+   z+=line(cursor,top,cursor,bt,ink,1.1,'3 2');
+   if(here)z+=point(cursor,Y(here[key]*mult),clr,4.7);
+  }
+ });
+ el.innerHTML=z;
+ $('scanv').textContent=fmt(s.vac,1)+' Vac　';
+ $('scanhelp').textContent='横向拖动图中的竖线，联动上方输入电压。每个点均取母线谷底，'+(s.hold?'保持 '+fmt(s.drop)+' V 纹波并反算电容。':'保持 '+fmt(s.c)+' μF 电容不变。')+(s.ctrl==='reg'?'当前按理想稳压计算，切换“固定占空比”或“峰值限流”可观察输出变化。':'')+(samples.some(p=>!p)?' 曲线留空处无法满足放电条件。':'');
+}
+function render(){
+ const a=front();
+ if(s.track)s.phase=s.td/(2*a.period);
+ const t=s.track?s.td:s.phase*2*a.period,v=a.at(t%a.period),o=fly(v);
+ showControls(a);
+ stats('vStats',[['母线峰值',fmt(a.high),'V'],['母线谷值',a.bad?'—':fmt(a.low),'V','orange'],['纹波峰峰值',a.bad?'—':fmt(a.drop),'V','teal'],['有效电容',fmt(s.c),'μF']]);
+ $('cycle').textContent='峰间隔 '+fmt(a.period)+' ms · 放电 '+fmt(s.td)+' ms · 充电 '+fmt(s.tc)+' ms';
+ $('probe').textContent=fmt(t)+' ms · '+fmt(v)+' V';
+ $('vWarn').textContent=a.bad?'电容在 '+fmt(a.end,3)+' ms 时已耗尽可用能量，无法维持 '+fmt(s.td)+' ms 恒功率放电。曲线在零电压处停止。增大电容或缩短放电时间。':'';
+ $('capEq').innerHTML='P<sub>in</sub> = 12 × '+fmt(s.io,1)+' / '+fmt(s.eta/100)+' = <strong>'+fmt(a.power)+' W</strong><br>'+
+ (a.bad?'放电至零的时间 = C × V峰² / (2P<sub>in</sub>) = '+fmt(a.end,3)+' ms':
+ 'C = 2P<sub>in</sub> Δt / (2V<sub>AC</sub>² − V<sub>min</sub>²)<br>= 2 × '+fmt(a.power)+' × '+fmt(s.td/1000,6)+' / (2 × '+fmt(s.vac,1)+'² − '+fmt(a.low,3)+'²) ≈ <strong>'+fmt(s.c)+' μF</strong>')+
+ '<br>按 −'+s.tol+'% 偏差折算标称值　'+fmt(s.c)+' / '+fmt(1-s.tol/100)+' ≈ <strong>'+fmt(s.c/(1-s.tol/100))+' μF</strong>';
+ drawBus(a,t,v);
+ $('vs').textContent='母线 '+fmt(v)+' V';
+ $('mode').textContent=o?o.mode:'—';$('mode').classList.toggle('hot',!!o&&o.mode==='DCM');
+ stats('iStats',[['占空比 D',o?fmt(o.d*100):'—','%','teal'],['励磁峰值',o?fmt(o.ip,3):'—','A'],['励磁谷值',o?fmt(o.iv,3):'—','A'],['估算输出',o?fmt(o.vo):'—','V','orange']]);
+ $('explain').textContent={reg:'按 12 V 目标求所需占空比。切到固定占空比后再改变输入，可观察开环输出。',fixed:'维持当前占空比，观察母线电压变化对输出的影响。仅用于开环趋势演示。',lim:'保持 12 V 目标，若峰值电流达到设定上限，则缩短导通时间，重新计算输出。'}[s.ctrl];
+ $('load').innerHTML='电阻负载　12 / '+fmt(s.io,1)+' = <b>'+fmt(12/s.io)+' Ω</b><br>反射电压　'+s.np+' / '+s.ns+' × ('+(o?fmt(o.vo):'—')+' + 0.5)'+(o?' ≈ <b>'+fmt((o.vo+.5)*o.n)+' V</b>':'');
+ $('swEq').innerHTML=o?'ΔI = V<sub>bus</sub> × D / (L<sub>p</sub> × f<sub>s</sub>)<br>= '+fmt(v)+' × '+fmt(o.d,5)+' / ('+s.L+' × 10⁻⁶ × '+s.fs+' × 10³)<br>≈ <strong>'+fmt(o.di,3)+' A</strong><br>上升斜率　'+fmt(v)+' / '+s.L+' ≈ <strong>'+fmt(o.slope,3)+' A/μs</strong>':'等待有效的取样电压';
+ let calc='此处无有效母线电压。';
+ if(o){
+  const q=fmt(o.d,5),n=fmt(o.n,4),V=fmt(v,3),A=fmt(s.L*s.fs/1000,5),r=fmt(12/s.io,4);
+  const vo=fmt(o.vo,3),ip=fmt(o.ip,4),di=fmt(o.di,4);
+  let x=o.mode==='DCM';
+  calc='n = '+s.np+' / '+s.ns+' ≈ '+n+'<br>R = 12 / '+s.io+' ≈ '+r+' Ω<br>';
+  calc+=s.ctrl==='fixed'?'固定 D = '+q:o.limited?'由峰值上限 '+fmt(s.limA)+' A 数值求解<br>D ≈ '+q:x?'D = √(2Lfₛ × 12.5 × Iₒ) / V<br>= √(2 × '+A+' × 12.5 × '+s.io+') / '+V+' ≈ '+q:'D = 12.5n / (V + 12.5n)<br>≈ 12.5 × '+n+' / ('+V+' + 12.5 × '+n+') ≈ '+q;
+  calc+='<br>t<sub>on</sub> = D / fₛ ≈ '+q+' × 1000 / '+s.fs+' ≈ '+fmt(o.d*1000/s.fs,3)+' μs<br>';
+  if(x){
+   calc+='I谷 = 0 A，I峰 = ΔI ≈ '+ip+' A<br>Vₒ = [√(V<sub>F</sub>² + 2RLfₛI峰²) − V<sub>F</sub>] / 2<br>≈ [√(0.5² + 2 × '+r+' × '+A+' × '+ip+'²) − 0.5] / 2<br>≈ '+vo+' V';
+  }else{
+   calc+='Vₒ = VD / [n(1−D)] − V<sub>F</sub><br>≈ '+V+' × '+q+' / ['+n+' × (1−'+q+')] − 0.5<br>≈ '+vo+' V<br>I导通均值 = Vₒ / [Rn(1−D)]<br>≈ '+vo+' / ['+r+' × '+n+' × (1−'+q+')] ≈ '+fmt(o.ip-o.di/2,4)+' A<br>I峰、谷 = '+fmt(o.ip-o.di/2,4)+' ± '+di+' / 2<br>≈ '+ip+' A、'+fmt(o.iv,4)+' A';
+  }
+ }
+ $('calc').innerHTML=calc;
+ $('timing').textContent=o?'周期 '+fmt(1000/s.fs)+' μs　·　空闲 '+fmt(1000*o.idle/s.fs)+' μs　·　输出 '+fmt(o.out)+' A / '+fmt(o.out*o.vo)+' W':'取样点超出放电能力，暂停计算。';
+ $('iWarn').textContent=o?(o.limited?'峰值受限。此处要稳住 12 V 需要 '+fmt(o.req*100)+'% 的占空比，限流后只达到 '+fmt(o.d*100)+'%。':s.ctrl==='fixed'?'固定占空比时，输出按电阻负载计算。上方母线仍使用额定功率，未模拟保护与反馈瞬态。':o.d>.8?'理论占空比较高，未考虑控制器限制。':''):'';
+ drawI(o);scan(a);
+ $('points').innerHTML=[['峰顶',a.high],['游标',v],['谷底',a.bad?null:a.low]].map(([k,u])=>{
+  const p=fly(u);
+  return '<tr'+(k==='游标'?' style="color:#007f75;background:#edf9f6;font-weight:600"':'')+'><td>'+k+'</td><td>'+fmt(u)+'</td>'+(p?[fmt(100*p.d)+'%',fmt(p.iv,3),fmt(p.ip,3),fmt(p.vo),p.mode]:['—','—','—','—','—']).map(val=>'<td>'+val+'</td>').join('')+'</tr>';
+ }).join('');
+ $('compare').innerHTML='<b>同一组参数，两种电流估算</b>　以第二版 20∶3、168.37 μH、100 kHz、90 V 母线为例。手稿将 75 W 全部用于计算原边电流，并取 D = 0.481，峰值约 3.018 A。本页模型按 5 A 输出、12.5 V 副边绕组电压求传输功率，得到 62.5 W。用未取整的占空比计算，峰值约 2.729 A。相差的 12.5 W 对应两种算法对损耗的处理，不能将两组峰值直接混用。';
+}
+defaults();
+bind('vac','交流输入 · 有效值','V',60,265,.5,1,'front');
+bind('c','有效电容','μF',1,680,1,2,'front');
+bind('td','放电时间','ms',.05,9.95,.01,2,'front');
+bind('drop','纹波峰峰值','V',.01,120,.01,2,'inverse');
+bind('low','最低母线电压','V',.01,120,.01,2,'inverse');
+bind('tc','充电时间','ms',.05,9.95,.01,2,'extra');
+bind('io','12 V 时的负载','A',.1,6,.1,1,'extra');
+bind('eta','预估效率','%',60,100,1,0,'extra');
+bind('tol','电容负偏差','%',0,30,1,0,'extra');
+bind('np','原边匝数','匝',5,70,1,0,'custom');
+bind('ns','副边匝数','匝',1,20,1,0,'custom');
+bind('L','励磁电感','μH',50,800,.01,2,'custom');
+bind('duty','占空比','%',.1,95,.01,2,'drive');
+bind('limA','峰值电流上限','A',.1,6,.01,2,'drive');
+bind('fs','开关频率','kHz',40,200,1,0,'general');
+$('reset').onclick=()=>{defaults();render()};
+for(let low of [90,100])$('p'+low).onclick=()=>{Object.assign(s,{vac:85,td:8,f:50,io:5,eta:80,track:true,low});sync('low')};
+$('p220').onclick=()=>{s.vac=220;s.track=true;sync('vac')};
+for(let f of [50,60])$('f'+f).onclick=()=>{
+ if(s.f!==f){s.td=clip(500/f-s.tc,.05,500/f-.05);s.f=f;sync('f')}
+};
+$('phase').oninput=()=>{s.track=false;s.phase=+$('phase').value/10000;render()};
+$('trough').onclick=()=>{s.track=true;render()};
+$('tx').onchange=()=>{s.tx=+$('tx').value;if(s.tx!==3)[s.np,s.ns,s.L]=Txs[s.tx];render()};
+for(const k of ['reg','fixed','lim'])$(k).onclick=()=>{
+ if(k==='fixed'&&s.ctrl!=='fixed'){
+  const a=front(),o=fly(a.at((s.phase*2*a.period)%a.period));
+  if(o)s.duty=clip(o.d*100,.1,95);
+ }
+ s.ctrl=k;render();
+};
+function move(e){
+ const g=$('bus').getBoundingClientRect();
+ s.phase=clip((e.clientX-g.left-scale.l)/(scale.r-scale.l),0,1);
+ s.track=false;render();
+}
+$('bus').onpointerdown=e=>{if(e.button!==0)return;$('bus').setPointerCapture(e.pointerId);move(e)};
+$('bus').onpointermove=e=>{if($('bus').hasPointerCapture(e.pointerId))move(e)};
+$('hold').onchange=()=>{s.hold=$('hold').checked;if(s.hold){s.drop=clip(s.drop,.01,Math.SQRT2*s.vac-.01);sync('drop')}else render()};
+for(const v of [85,120,220,265])$('line'+v).onclick=()=>{s.vac=v;s.track=true;sync('vac')};
+function slide(e){
+ const g=$('sweep').getBoundingClientRect();
+ s.vac=clip(Math.round(60+205*(e.clientX-g.left-scanScale.l)/(scanScale.r-scanScale.l)),60,265);
+ s.track=true;sync('vac');
+}
+$('sweep').onpointerdown=e=>{if(e.button!==0)return;$('sweep').setPointerCapture(e.pointerId);slide(e)};
+$('sweep').onpointermove=e=>{if($('sweep').hasPointerCapture(e.pointerId))slide(e)};
+window.addEventListener('resize',render);
+render();
+</script>
+</body></html>
