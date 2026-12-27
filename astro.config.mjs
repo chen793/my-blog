@@ -1,3 +1,5 @@
+﻿import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
 // @ts-check
 
 import mdx from '@astrojs/mdx';
@@ -6,6 +8,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
+  markdown: { remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex] },
 	site: 'https://example.com',
 	integrations: [mdx(), sitemap()],
 	fonts: [
@@ -33,3 +36,4 @@ export default defineConfig({
 		},
 	],
 });
+
