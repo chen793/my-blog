@@ -1,0 +1,429 @@
+﻿<aside id="toc-desktop" class="toc-desktop" aria-label="文章目录" hidden>
+  <div class="toc-header">
+    <span>目录</span>
+    <button type="button" class="toc-top-btn" data-toc-top title="回到顶部">↑ 顶部</button>
+  </div>
+  <nav class="toc-list" data-toc-list></nav>
+</aside>
+
+<button id="toc-fab" class="toc-fab" type="button" aria-label="打开目录" aria-expanded="false" hidden>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <line x1="8" y1="6" x2="21" y2="6"></line>
+    <line x1="8" y1="12" x2="21" y2="12"></line>
+    <line x1="8" y1="18" x2="21" y2="18"></line>
+    <circle cx="4" cy="6" r="1"></circle>
+    <circle cx="4" cy="12" r="1"></circle>
+    <circle cx="4" cy="18" r="1"></circle>
+  </svg>
+  <span>目录</span>
+</button>
+
+<div id="toc-backdrop" class="toc-backdrop" hidden></div>
+
+<div id="toc-drawer" class="toc-drawer" role="dialog" aria-modal="true" aria-label="文章目录" hidden>
+  <div class="toc-drawer-bar">
+    <span class="toc-drawer-title">文章目录</span>
+    <div class="toc-drawer-actions">
+      <button type="button" class="toc-top-btn" data-toc-top>↑ 顶部</button>
+      <button type="button" id="toc-close" class="toc-close-btn" aria-label="关闭目录">✕</button>
+    </div>
+  </div>
+  <nav class="toc-list" data-toc-list></nav>
+</div>
+
+<style is:global>
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* 手机端防公式/长表格撑破页面宽度 */
+  .prose .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding: 4px 0;
+  }
+
+  .prose h2,
+  .prose h3,
+  .prose h4 {
+    scroll-margin-top: 72px;
+  }
+
+  /* 电脑宽屏右侧悬浮目录 */
+  .toc-desktop {
+    position: fixed;
+    top: 86px;
+    right: max(14px, calc((100vw - 1000px) / 2 - 244px));
+    width: 224px;
+    max-height: calc(100vh - 112px);
+    display: flex;
+    flex-direction: column;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid #d8d8d8;
+    border-radius: 6px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+    z-index: 40;
+    font-size: 13px;
+    color: #333;
+    transform: translateZ(0);
+  }
+
+  .toc-desktop[hidden],
+  .toc-fab[hidden],
+  .toc-backdrop[hidden],
+  .toc-drawer[hidden] {
+    display: none !important;
+  }
+
+  .toc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px 8px;
+    border-bottom: 1px solid #ececec;
+    font-weight: 700;
+    font-size: 13px;
+    color: #222;
+    flex-shrink: 0;
+  }
+
+  .toc-top-btn {
+    border: none;
+    background: transparent;
+    color: #666;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+
+  .toc-top-btn:hover {
+    background: #f0f2f5;
+    color: #111;
+  }
+
+  .toc-list {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px 8px 12px;
+    scrollbar-width: thin;
+  }
+
+  .toc-item {
+    display: block;
+    position: relative;
+    padding: 5px 8px 5px 10px;
+    margin: 1px 0;
+    border-radius: 4px;
+    color: #4a4a4a;
+    text-decoration: none;
+    line-height: 1.4;
+    border-left: 2px solid transparent;
+    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    word-break: break-word;
+  }
+
+  .toc-item:hover {
+    color: #111;
+    background: #f4f6f8;
+  }
+
+  .toc-item.toc-h2 {
+    font-weight: 600;
+    color: #262626;
+    margin-top: 4px;
+  }
+
+  .toc-item.toc-h3 {
+    padding-left: 20px;
+    font-size: 12.5px;
+    color: #555;
+  }
+
+  .toc-item.toc-h4 {
+    padding-left: 30px;
+    font-size: 12px;
+    color: #777;
+  }
+
+  .toc-item.active {
+    color: #1a5fb4;
+    background: #eef4fc;
+    border-left-color: #1a5fb4;
+    font-weight: 600;
+  }
+
+  /* 手机 / 窄屏悬浮胶囊按钮 */
+  .toc-fab {
+    position: fixed;
+    right: 16px;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    z-index: 60;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 15px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 999px;
+    background: rgba(34, 34, 34, 0.9);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 500;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    will-change: transform;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+  }
+
+  .toc-fab:active {
+    transform: scale(0.94);
+  }
+
+  .toc-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    background: rgba(0, 0, 0, 0.38);
+    opacity: 0;
+    pointer-events: none;
+    will-change: opacity;
+    transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .toc-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .toc-drawer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 80;
+    max-height: 72vh;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.18);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    transform: translate3d(0, 102%, 0);
+    will-change: transform;
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .toc-drawer.open {
+    transform: translate3d(0, 0, 0);
+  }
+
+  .toc-drawer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 16px 10px;
+    border-bottom: 1px solid #ececec;
+    flex-shrink: 0;
+  }
+
+  .toc-drawer-title {
+    font-weight: 700;
+    font-size: 15px;
+    color: #222;
+  }
+
+  .toc-drawer-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toc-close-btn {
+    border: none;
+    background: #f2f2f2;
+    color: #333;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .toc-drawer .toc-list {
+    padding: 10px 14px 18px;
+  }
+
+  .toc-drawer .toc-item {
+    padding: 8px 10px 8px 12px;
+    font-size: 14px;
+  }
+
+  .toc-drawer .toc-item.toc-h3 {
+    padding-left: 24px;
+    font-size: 13.5px;
+  }
+
+  .toc-drawer .toc-item.toc-h4 {
+    padding-left: 36px;
+    font-size: 13px;
+  }
+
+  @media (max-width: 1479px) {
+    .toc-desktop {
+      display: none !important;
+    }
+    .toc-fab {
+      display: inline-flex;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const scope = document.querySelector('.prose') || document.querySelector('article');
+    if (!scope) return;
+
+    const headings = Array.from(scope.querySelectorAll('h2, h3, h4')).filter(
+      (h) => h.textContent && h.textContent.trim().length > 0
+    );
+    if (headings.length < 2) return;
+
+    const desktop = document.getElementById('toc-desktop');
+    const fab = document.getElementById('toc-fab');
+    const backdrop = document.getElementById('toc-backdrop');
+    const drawer = document.getElementById('toc-drawer');
+    const closeBtn = document.getElementById('toc-close');
+    const lists = Array.from(document.querySelectorAll('[data-toc-list]'));
+
+    // 确保每个标题都有唯一 id
+    const usedIds = new Set();
+    headings.forEach((h, i) => {
+      let id = h.id && h.id.trim();
+      if (!id || usedIds.has(id)) {
+        id = `section-${i + 1}`;
+        h.id = id;
+      }
+      usedIds.add(id);
+    });
+
+    // 渲染目录链接
+    const linkGroups = headings.map(() => []);
+    lists.forEach((list) => {
+      const frag = document.createDocumentFragment();
+      headings.forEach((h, idx) => {
+        const a = document.createElement('a');
+        a.href = `#${h.id}`;
+        a.textContent = h.textContent.trim();
+        a.className = `toc-item toc-${h.tagName.toLowerCase()}`;
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          closeDrawer();
+          h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          history.replaceState(null, '', `#${h.id}`);
+        });
+        linkGroups[idx].push(a);
+        frag.appendChild(a);
+      });
+      list.appendChild(frag);
+    });
+
+    desktop.hidden = false;
+    fab.hidden = false;
+
+    // 抽屉开关（GPU 合成层过渡）
+    let drawerOpen = false;
+    function openDrawer() {
+      if (drawerOpen) return;
+      drawerOpen = true;
+      backdrop.hidden = false;
+      drawer.hidden = false;
+      fab.setAttribute('aria-expanded', 'true');
+      requestAnimationFrame(() => {
+        backdrop.classList.add('open');
+        drawer.classList.add('open');
+      });
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDrawer() {
+      if (!drawerOpen) return;
+      drawerOpen = false;
+      backdrop.classList.remove('open');
+      drawer.classList.remove('open');
+      fab.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+      setTimeout(() => {
+        if (!drawerOpen) {
+          backdrop.hidden = true;
+          drawer.hidden = true;
+        }
+      }, 260);
+    }
+
+    fab.addEventListener('click', openDrawer);
+    backdrop.addEventListener('click', closeDrawer);
+    closeBtn.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDrawer();
+    });
+
+    document.querySelectorAll('[data-toc-top]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        closeDrawer();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    // 60fps 节流高亮当前章节
+    let activeIdx = -1;
+    let ticking = false;
+
+    function updateActive() {
+      ticking = false;
+      const offset = 115;
+      let current = 0;
+      for (let i = 0; i < headings.length; i++) {
+        if (headings[i].getBoundingClientRect().top <= offset) {
+          current = i;
+        } else {
+          break;
+        }
+      }
+      if (current === activeIdx) return;
+      if (activeIdx >= 0) {
+        linkGroups[activeIdx].forEach((a) => a.classList.remove('active'));
+      }
+      activeIdx = current;
+      linkGroups[activeIdx].forEach((a) => {
+        a.classList.add('active');
+        // 让桌面目录自动跟着滚动到可见区
+        if (a.closest('#toc-desktop')) {
+          a.scrollIntoView({ block: 'nearest' });
+        }
+      });
+    }
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateActive);
+        }
+      },
+      { passive: true }
+    );
+    updateActive();
+  })();
+</script>
