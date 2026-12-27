@@ -79,6 +79,22 @@ const fmtMonthDay = (dt: Date) =>
     </main>
     <Footer />
     <Lightbox />
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <script is:inline>
+      window.addEventListener('DOMContentLoaded', () => {
+        const target = document.querySelector('.prose');
+        if (target && typeof renderMathInElement === 'function') {
+          renderMathInElement(target, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+        }
+      });
+    </script>
   </body>
 </html>
 
@@ -178,5 +194,6 @@ const fmtMonthDay = (dt: Date) =>
     }
   }
 </style>
+
 
 
