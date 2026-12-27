@@ -29,6 +29,7 @@
     </div>
   </div>
   <nav class="toc-list" data-toc-list></nav>
+  <div id="toc-drawer-footer" class="toc-drawer-footer" hidden></div>
 </div>
 
 <style is:global>
@@ -48,6 +49,43 @@
   .prose h3,
   .prose h4 {
     scroll-margin-top: 72px;
+  }
+
+  /* 手机端文章顶部快捷返回条 */
+  .mobile-quick-back {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 14px;
+    padding: 0 0 12px;
+    border-bottom: 1px solid #ececec;
+  }
+
+  .quick-back-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #f3f6fa;
+    color: #1a5fb4 !important;
+    font-size: 12.5px;
+    line-height: 1.4;
+    text-decoration: none !important;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+  }
+
+  .quick-back-pill:active {
+    background: #e3ecf7;
+    transform: scale(0.96);
+  }
+
+  @media (max-width: 900px) {
+    .mobile-quick-back {
+      display: flex;
+    }
   }
 
   /* 电脑宽屏右侧悬浮目录 */
@@ -74,7 +112,8 @@
   .toc-desktop[hidden],
   .toc-fab[hidden],
   .toc-backdrop[hidden],
-  .toc-drawer[hidden] {
+  .toc-drawer[hidden],
+  .toc-drawer-footer[hidden] {
     display: none !important;
   }
 
@@ -209,7 +248,7 @@
     right: 0;
     bottom: 0;
     z-index: 80;
-    max-height: 72vh;
+    max-height: 75vh;
     display: flex;
     flex-direction: column;
     background: #fff;
@@ -261,7 +300,7 @@
   }
 
   .toc-drawer .toc-list {
-    padding: 10px 14px 18px;
+    padding: 10px 14px 12px;
   }
 
   .toc-drawer .toc-item {
@@ -279,6 +318,16 @@
     font-size: 13px;
   }
 
+  .toc-drawer-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 14px 12px;
+    border-top: 1px solid #ececec;
+    background: #fafafa;
+    flex-shrink: 0;
+  }
+
   @media (max-width: 1479px) {
     .toc-desktop {
       display: none !important;
@@ -291,7 +340,50 @@
 
 <script is:inline>
   (() => {
-    const scope = document.querySelector('.prose') || document.querySelector('article');
+    const article = document.querySelector('article');
+    const drawerFooter = document.getElementById('toc-drawer-footer');
+
+    // 1. 提取侧边栏里的「快捷返回」链接，放到手机端文章顶部 + 目录抽屉底部
+    const quickBackLinks = [];
+    const candidates = Array.from(document.querySelectorAll('h2, h3, h4, div, p')).filter(
+      (el) => el.childElementCount === 0 && el.textContent && el.textContent.trim() === '快捷返回'
+    );
+    if (candidates.length > 0 && candidates[0].parentElement) {
+      candidates[0].parentElement.querySelectorAll('a[href]').forEach((a) => {
+        quickBackLinks.push({
+          href: a.getAttribute('href'),
+          text: a.textContent.trim(),
+        });
+      });
+    }
+
+    if (quickBackLinks.length > 0 && article) {
+      const topBar = document.createElement('nav');
+      topBar.className = 'mobile-quick-back';
+      topBar.setAttribute('aria-label', '快捷返回');
+      quickBackLinks.forEach((item) => {
+        const a = document.createElement('a');
+        a.href = item.href;
+        a.textContent = item.text;
+        a.className = 'quick-back-pill';
+        topBar.appendChild(a);
+      });
+      article.insertBefore(topBar, article.firstChild);
+
+      if (drawerFooter) {
+        quickBackLinks.forEach((item) => {
+          const a = document.createElement('a');
+          a.href = item.href;
+          a.textContent = item.text;
+          a.className = 'quick-back-pill';
+          drawerFooter.appendChild(a);
+        });
+        drawerFooter.hidden = false;
+      }
+    }
+
+    // 2. 生成悬浮目录
+    const scope = document.querySelector('.prose') || article;
     if (!scope) return;
 
     const headings = Array.from(scope.querySelectorAll('h2, h3, h4')).filter(
@@ -306,7 +398,6 @@
     const closeBtn = document.getElementById('toc-close');
     const lists = Array.from(document.querySelectorAll('[data-toc-list]'));
 
-    // 确保每个标题都有唯一 id
     const usedIds = new Set();
     headings.forEach((h, i) => {
       let id = h.id && h.id.trim();
@@ -317,7 +408,6 @@
       usedIds.add(id);
     });
 
-    // 渲染目录链接
     const linkGroups = headings.map(() => []);
     lists.forEach((list) => {
       const frag = document.createDocumentFragment();
@@ -341,7 +431,6 @@
     desktop.hidden = false;
     fab.hidden = false;
 
-    // 抽屉开关（GPU 合成层过渡）
     let drawerOpen = false;
     function openDrawer() {
       if (drawerOpen) return;
@@ -385,7 +474,6 @@
       });
     });
 
-    // 60fps 节流高亮当前章节
     let activeIdx = -1;
     let ticking = false;
 
@@ -407,7 +495,6 @@
       activeIdx = current;
       linkGroups[activeIdx].forEach((a) => {
         a.classList.add('active');
-        // 让桌面目录自动跟着滚动到可见区
         if (a.closest('#toc-desktop')) {
           a.scrollIntoView({ block: 'nearest' });
         }
